@@ -229,6 +229,16 @@ class AppStrings {
       isSpanish ? 'Ronda $round' : 'Round $round';
   String pointsShort(int score) =>
       isSpanish ? '$score pts' : '$score pts';
+  String get cardNoRecord =>
+      isSpanish ? 'Aún sin récord' : 'No record yet';
+  String cardRecord(int score, int wins) {
+    if (isSpanish) {
+      final victories = wins == 1 ? '1 victoria' : '$wins victorias';
+      return 'Récord $score · $victories';
+    }
+    final victories = wins == 1 ? '1 win' : '$wins wins';
+    return 'Best $score · $victories';
+  }
   String get watchSequence => isSpanish
       ? 'Observa la secuencia...'
       : 'Watch the sequence...';

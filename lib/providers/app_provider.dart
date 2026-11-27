@@ -4,6 +4,7 @@ import '../core/sound_manager.dart';
 import '../models/shop_item.dart';
 import '../models/app_background.dart';
 import '../models/game_info.dart';
+import '../models/game_record.dart';
 
 class AppProvider extends ChangeNotifier {
   static const String globalBackgroundSlot = 'global';
@@ -23,6 +24,7 @@ class AppProvider extends ChangeNotifier {
   List<String> _purchases = [];
   String _equippedAvatar = ShopItem.defaultAvatar.id;
   final Map<String, String> _backgrounds = {};
+  Map<String, GameRecord> _records = {};
   bool _isLoaded = false;
 
   bool get isDarkMode => _isDarkMode;
@@ -45,6 +47,8 @@ class AppProvider extends ChangeNotifier {
   int get currentStreak => (_profile['current_streak'] as int?) ?? 0;
   int get bestStreak => (_profile['best_streak'] as int?) ?? 0;
   String get username => (_profile['username'] as String?) ?? 'Jugador';
+
+  GameRecord? recordFor(String gameId) => _records[gameId];
 
   ShopItem get equippedAvatar => ShopItem.byId(_equippedAvatar);
 
@@ -133,6 +137,8 @@ class AppProvider extends ChangeNotifier {
       }
     }
 
+    _records = await _db.getGameRecords();
+
     _isLoaded = true;
     notifyListeners();
   }
@@ -187,6 +193,7 @@ class AppProvider extends ChangeNotifier {
       won: won,
     );
     _profile = await _db.getProfile();
+    _records = await _db.getGameRecords();
     if (level > previousLevel) _showLevelUpBanner(level, previousLevel);
     notifyListeners();
   }

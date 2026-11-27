@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
 import '../models/game_info.dart';
+import '../models/game_record.dart';
 
 class GameCard extends StatelessWidget {
   final GameInfo game;
   final VoidCallback onTap;
   final bool unlocked;
+  final GameRecord? record;
 
   const GameCard({
     super.key,
     required this.game,
     required this.onTap,
     this.unlocked = true,
+    this.record,
   });
 
   @override
@@ -65,16 +68,47 @@ class GameCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    strings.gameDescription(game.id),
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w400,
+                  if (unlocked)
+                    Row(
+                      children: [
+                        Icon(
+                          record == null
+                              ? Icons.emoji_events_outlined
+                              : Icons.emoji_events_rounded,
+                          color: Colors.white.withValues(alpha: 0.9),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            record == null
+                                ? strings.cardNoRecord
+                                : strings.cardRecord(
+                                    record!.bestScore,
+                                    record!.wins,
+                                  ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(
+                      strings.gameDescription(game.id),
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

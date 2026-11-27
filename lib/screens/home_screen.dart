@@ -353,6 +353,7 @@ class HomeScreen extends StatelessWidget {
                         child: GameCard(
                           game: game,
                           unlocked: unlocked,
+                          record: provider.recordFor(game.id),
                           onTap: () => _openGame(context, game),
                         ),
                       ),

@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import '../models/game_record.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -289,6 +290,32 @@ class DatabaseHelper {
       orderBy: 'played_at DESC',
       limit: 50,
     );
+  }
+
+  Future<Map<String, GameRecord>> getGameRecords() async {
+    final db = await database;
+    final rows = await db.rawQuery('''
+      SELECT game_type,
+             MAX(score) AS best_score,
+             SUM(won) AS wins,
+             COUNT(*) AS played
+      FROM game_stats
+      GROUP BY game_type
+    ''');
+    return {
+      for (final row in rows)
+        row['game_type'] as String: GameRecord(
+          bestScore: _asInt(row['best_score']),
+          wins: _asInt(row['wins']),
+          played: _asInt(row['played']),
+        ),
+    };
+  }
+
+  int _asInt(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return 0;
   }
 
   Future<Map<String, dynamic>?> getBestScore(String gameType) async {
