@@ -37,9 +37,11 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
   String _timeText = '00:00';
   final Random _random = Random();
 
-  int get _rows => _difficulty == 'Difícil' ? 10 : (_difficulty == 'Medio' ? 9 : 8);
+  int get _rows =>
+      _difficulty == 'Difícil' ? 10 : (_difficulty == 'Medio' ? 9 : 8);
   int get _cols => _rows;
-  int get _mines => _difficulty == 'Difícil' ? 20 : (_difficulty == 'Medio' ? 14 : 10);
+  int get _mines =>
+      _difficulty == 'Difícil' ? 20 : (_difficulty == 'Medio' ? 14 : 10);
 
   @override
   void initState() {
@@ -56,10 +58,7 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
   }
 
   void _startGame() {
-    _grid = List.generate(
-      _rows,
-      (_) => List.generate(_cols, (_) => _Cell()),
-    );
+    _grid = List.generate(_rows, (_) => List.generate(_cols, (_) => _Cell()));
     _minesPlaced = false;
     _gameOver = false;
     _recorded = false;
@@ -189,7 +188,9 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
         ? 300
         : (_difficulty == 'Medio' ? 180 : 100);
     final timeBonus = max(0, 400 - elapsed * 2);
-    final score = won ? difficultyBonus + timeBonus + 50 : max(0, _revealed * 5);
+    final score = won
+        ? difficultyBonus + timeBonus + 50
+        : max(0, _revealed * 5);
 
     provider.recordGame(
       gameType: 'minesweeper',
@@ -324,11 +325,11 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: _cols,
-                            mainAxisSpacing: spacing,
-                            crossAxisSpacing: spacing,
-                            mainAxisExtent: cell,
-                          ),
+                                crossAxisCount: _cols,
+                                mainAxisSpacing: spacing,
+                                crossAxisSpacing: spacing,
+                                mainAxisExtent: cell,
+                              ),
                           itemCount: _rows * _cols,
                           itemBuilder: (context, index) {
                             final r = index ~/ _cols;
@@ -387,8 +388,11 @@ class _MineCell extends StatelessWidget {
     if (cell.isRevealed) {
       bg = theme.colorScheme.surface.withValues(alpha: 0.55);
       if (cell.isMine) {
-        child = const Icon(Icons.dangerous_rounded,
-            color: AppTheme.error, size: 20);
+        child = const Icon(
+          Icons.dangerous_rounded,
+          color: AppTheme.error,
+          size: 20,
+        );
       } else if (cell.adjacent > 0) {
         child = FittedBox(
           fit: BoxFit.scaleDown,
@@ -409,8 +413,7 @@ class _MineCell extends StatelessWidget {
       child = cell.isFlagged
           ? const FittedBox(
               fit: BoxFit.scaleDown,
-              child: Icon(Icons.flag_rounded,
-                  color: AppTheme.error, size: 18),
+              child: Icon(Icons.flag_rounded, color: AppTheme.error, size: 18),
             )
           : const SizedBox.shrink();
     }

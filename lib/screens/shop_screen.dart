@@ -103,16 +103,21 @@ class _ShopScreenState extends State<ShopScreen> {
                         color: AppTheme.warning.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.monetization_on_rounded,
-                          color: AppTheme.warning, size: 26),
+                      child: const Icon(
+                        Icons.monetization_on_rounded,
+                        color: AppTheme.warning,
+                        size: 26,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(strings.shopSubtitle,
-                              style: theme.textTheme.bodySmall),
+                          Text(
+                            strings.shopSubtitle,
+                            style: theme.textTheme.bodySmall,
+                          ),
                           Text(
                             '${provider.coins} ${strings.coins.toLowerCase()}',
                             style: theme.textTheme.titleLarge,
@@ -127,8 +132,10 @@ class _ShopScreenState extends State<ShopScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                child: Text(strings.avatars,
-                    style: theme.textTheme.titleMedium),
+                child: Text(
+                  strings.avatars,
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
             ),
             SliverPadding(
@@ -140,42 +147,43 @@ class _ShopScreenState extends State<ShopScreen> {
                   crossAxisSpacing: 14,
                   childAspectRatio: 0.82,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final item = ShopItem.avatars[index];
-                    return _AvatarCard(
-                      item: item,
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final item = ShopItem.avatars[index];
+                  return _AvatarCard(
+                    item: item,
+                    purchased: provider.isPurchased(item.id),
+                    equipped: provider.isEquipped(item.id),
+                    affordable: provider.coins >= item.price,
+                    onTap: () => _purchaseAndEquip(
+                      context: context,
+                      provider: provider,
+                      id: item.id,
+                      price: item.price,
+                      name: strings.avatarName(item.id),
                       purchased: provider.isPurchased(item.id),
                       equipped: provider.isEquipped(item.id),
-                      affordable: provider.coins >= item.price,
-                      onTap: () => _purchaseAndEquip(
-                        context: context,
-                        provider: provider,
-                        id: item.id,
-                        price: item.price,
-                        name: strings.avatarName(item.id),
-                        purchased: provider.isPurchased(item.id),
-                        equipped: provider.isEquipped(item.id),
-                        equip: () => provider.equipAvatar(item.id),
-                      ),
-                    );
-                  },
-                  childCount: ShopItem.avatars.length,
-                ),
+                      equip: () => provider.equipAvatar(item.id),
+                    ),
+                  );
+                }, childCount: ShopItem.avatars.length),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
-                child: Text(strings.backgrounds,
-                    style: theme.textTheme.titleMedium),
+                child: Text(
+                  strings.backgrounds,
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-                child: Text(strings.forScreen,
-                    style: theme.textTheme.bodySmall),
+                child: Text(
+                  strings.forScreen,
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
             ),
             SliverToBoxAdapter(
@@ -214,8 +222,11 @@ class _ShopScreenState extends State<ShopScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
                   child: Row(
                     children: [
-                      const Icon(Icons.layers_rounded,
-                          size: 16, color: AppTheme.primaryLight),
+                      const Icon(
+                        Icons.layers_rounded,
+                        size: 16,
+                        color: AppTheme.primaryLight,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -244,33 +255,34 @@ class _ShopScreenState extends State<ShopScreen> {
                   crossAxisSpacing: 14,
                   childAspectRatio: 0.95,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final item = AppBackground.all[index];
-                    final equipped = provider.isBackgroundEquipped(
-                        _selectedSlot, item.id);
-                    final inherited = provider.isBackgroundInherited(
-                        _selectedSlot, item.id);
-                    return _BackgroundCard(
-                      item: item,
-                      isDark: provider.isDarkMode,
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final item = AppBackground.all[index];
+                  final equipped = provider.isBackgroundEquipped(
+                    _selectedSlot,
+                    item.id,
+                  );
+                  final inherited = provider.isBackgroundInherited(
+                    _selectedSlot,
+                    item.id,
+                  );
+                  return _BackgroundCard(
+                    item: item,
+                    isDark: provider.isDarkMode,
+                    equipped: equipped,
+                    inherited: inherited,
+                    onTap: () => _purchaseAndEquip(
+                      context: context,
+                      provider: provider,
+                      id: item.id,
+                      price: item.price,
+                      name: strings.backgroundName(item.id),
+                      purchased: provider.isPurchased(item.id),
                       equipped: equipped,
-                      inherited: inherited,
-                      onTap: () => _purchaseAndEquip(
-                        context: context,
-                        provider: provider,
-                        id: item.id,
-                        price: item.price,
-                        name: strings.backgroundName(item.id),
-                        purchased: provider.isPurchased(item.id),
-                        equipped: equipped,
-                        equip: () =>
-                            provider.equipBackground(_selectedSlot, item.id),
-                      ),
-                    );
-                  },
-                  childCount: AppBackground.all.length,
-                ),
+                      equip: () =>
+                          provider.equipBackground(_selectedSlot, item.id),
+                    ),
+                  );
+                }, childCount: AppBackground.all.length),
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
@@ -316,9 +328,7 @@ class _AvatarCard extends StatelessWidget {
             width: 66,
             height: 66,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [item.color, item.gradientEnd],
-              ),
+              gradient: LinearGradient(colors: [item.color, item.gradientEnd]),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
@@ -405,7 +415,9 @@ class _BackgroundCard extends StatelessWidget {
                     ? Center(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.35),
                             borderRadius: BorderRadius.circular(10),
@@ -475,8 +487,11 @@ class _ActionButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle_rounded,
-                size: 15, color: AppTheme.success),
+            const Icon(
+              Icons.check_circle_rounded,
+              size: 15,
+              color: AppTheme.success,
+            ),
             const SizedBox(width: 4),
             Text(
               strings.equipped,
@@ -524,8 +539,11 @@ class _ActionButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.monetization_on_rounded,
-                size: 15, color: Colors.white),
+            const Icon(
+              Icons.monetization_on_rounded,
+              size: 15,
+              color: Colors.white,
+            ),
             const SizedBox(width: 4),
             Text('$price'),
           ],

@@ -256,6 +256,63 @@ def trophy():
     return comp('trophy', op, layers)
 
 
+def chest():
+    op = 100
+    layers = []
+    ind = 1
+    wobble = anim([(0, -6), (6, 6), (12, -6), (18, 5), (24, 0)])
+    pop = anim([(0, [100, 100, 100]), (22, [100, 100, 100]),
+                (28, [112, 88, 100]), (36, [100, 100, 100])])
+    # Coins bursting out (top-most).
+    rnd = random.Random(11)
+    for i in range(14):
+        ang = rnd.uniform(-math.pi * 0.85, -math.pi * 0.15)
+        d = rnd.uniform(60, 95)
+        peak = [100 + math.cos(ang) * d, 100 + math.sin(ang) * d, 0]
+        start = 28 + rnd.randint(0, 8)
+        layers.append(layer(
+            ind, [group([ellipse(static([16, 16])), fill(GOLD),
+                         stroke(GOLD_DARK, 2)])], op,
+            p=anim([(start, [100, 112, 0]), (start + 18, peak),
+                    (start + 46, [peak[0], peak[1] + 30, 0])]),
+            s=anim([(start, [0, 0, 100]), (start + 8, [100, 100, 100]),
+                    (start + 46, [60, 60, 100])]),
+            o=anim([(start, 100), (start + 36, 100), (start + 50, 0)]),
+            nm=f'coin{i}'))
+        layers[-1]['ip'] = start
+        ind += 1
+    # Lid, hinged on its left-bottom corner.
+    lid = group([rect(84, 24, 6),
+                 gradient_fill(rgb('#FFCA28'), rgb('#E65100'), (0, -12), (0, 12)),
+                 stroke(rgb('#5D4037'), 3)],
+                transform(p=(42, -12)))
+    layers.append(layer(
+        ind, [lid], op, p=(58, 112),
+        r=anim([(0, 0), (24, 0), (34, -118), (42, -100), (48, -108)]),
+        nm='lid'))
+    ind += 1
+    # Body with a gold band and lock.
+    body = [
+        group([rect(18, 16, 3), fill(rgb('#FFF59D')), stroke(rgb('#5D4037'), 2)],
+              transform(p=(0, -16))),
+        group([rect(84, 10, 0), fill(rgb('#FFB300'))], transform(p=(0, -8))),
+        group([rect(84, 52, 8),
+               gradient_fill(rgb('#A1887F'), rgb('#4E342E'), (0, -26), (0, 26)),
+               stroke(rgb('#3E2723'), 3)]),
+    ]
+    layers.append(layer(ind, body, op, p=(100, 138), r=wobble, s=pop, nm='body'))
+    ind += 1
+    # Light rays behind the chest.
+    rays = layer(
+        ind, [group([star(95, 30, 14), fill(rgb('#FFF8E1'), 55)])], op,
+        p=(100, 108),
+        s=anim([(26, [0, 0, 100]), (40, [100, 100, 100])]),
+        r=anim([(26, 0), (op, 90)]), nm='rays')
+    rays['ip'] = 26
+    layers.append(rays)
+    return comp('chest', op, layers)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     files = {
@@ -264,6 +321,7 @@ def main():
         'confetti.json': confetti(),
         'sparkles.json': sparkles(),
         'trophy.json': trophy(),
+        'chest.json': chest(),
     }
     for name, data in files.items():
         with open(os.path.join(OUT, name), 'w') as f:

@@ -261,7 +261,12 @@ class _TetrisScreenState extends State<TetrisScreen> {
     }
     // Wall kick: try shifting left/right.
     for (final dx in [-1, 1, -2, 2]) {
-      final kicked = _Piece(rotated, _current!.color, _current!.x + dx, _current!.y);
+      final kicked = _Piece(
+        rotated,
+        _current!.color,
+        _current!.x + dx,
+        _current!.y,
+      );
       if (!_isColliding(kicked)) {
         _current = kicked;
         return;
@@ -274,7 +279,9 @@ class _TetrisScreenState extends State<TetrisScreen> {
     if (_gameOver) return;
     var drop = 0;
     var test = _current!.y;
-    while (!_isColliding(_Piece(_current!.shape, _current!.color, _current!.x, test + 1))) {
+    while (!_isColliding(
+      _Piece(_current!.shape, _current!.color, _current!.x, test + 1),
+    )) {
       test++;
       drop++;
     }
@@ -300,11 +307,11 @@ class _TetrisScreenState extends State<TetrisScreen> {
     final score = won ? _score + difficultyBonus : _score;
 
     context.read<AppProvider>().recordGame(
-          gameType: 'tetris',
-          difficulty: _difficulty,
-          score: score,
-          won: won,
-        );
+      gameType: 'tetris',
+      difficulty: _difficulty,
+      score: score,
+      won: won,
+    );
 
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
@@ -491,7 +498,9 @@ class _BoardView extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: isEmpty
                               ? Colors.transparent
-                              : color.withValues(alpha: value == 2 ? 1.0 : 0.85),
+                              : color.withValues(
+                                  alpha: value == 2 ? 1.0 : 0.85,
+                                ),
                           borderRadius: BorderRadius.circular(2.5),
                         ),
                       ),
@@ -536,9 +545,7 @@ class _Controls extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: tint.withValues(alpha: 0.45)),
             ),
-            child: Center(
-              child: Icon(icon, color: tint, size: 28),
-            ),
+            child: Center(child: Icon(icon, color: tint, size: 28)),
           ),
         ),
       ),
@@ -572,8 +579,11 @@ class _Controls extends StatelessWidget {
               Expanded(
                 child: SizedBox(
                   height: 54,
-                  child: _btn(Icons.refresh_rounded, onRotate,
-                      color: AppTheme.success),
+                  child: _btn(
+                    Icons.refresh_rounded,
+                    onRotate,
+                    color: AppTheme.success,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -591,8 +601,11 @@ class _Controls extends StatelessWidget {
               Expanded(
                 child: SizedBox(
                   height: 54,
-                  child: _btn(Icons.arrow_downward_rounded, onDown,
-                      color: AppTheme.warning),
+                  child: _btn(
+                    Icons.arrow_downward_rounded,
+                    onDown,
+                    color: AppTheme.warning,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -600,8 +613,11 @@ class _Controls extends StatelessWidget {
                 flex: 2,
                 child: SizedBox(
                   height: 54,
-                  child: _btn(Icons.arrow_circle_down_rounded, onDrop,
-                      color: AppTheme.primaryLight),
+                  child: _btn(
+                    Icons.arrow_circle_down_rounded,
+                    onDrop,
+                    color: AppTheme.primaryLight,
+                  ),
                 ),
               ),
             ],

@@ -77,6 +77,9 @@ class ShopItem {
   static ShopItem get defaultAvatar => avatars.first;
 
   static ShopItem byId(String id) {
-    return avatars.firstWhere((item) => item.id == id, orElse: () => defaultAvatar);
+    return avatars.firstWhere(
+      (item) => item.id == id,
+      orElse: () => defaultAvatar,
+    );
   }
 }

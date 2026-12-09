@@ -13,10 +13,18 @@ import '../../widgets/premium.dart';
 /// Vertical shooter. Destroy the wave quota to clear the level; every 10th
 /// level ends with a boss. Lives left at the end become bonus points.
 class SpaceScreen extends StatefulWidget {
-  const SpaceScreen({super.key, this.initialDifficulty, this.levelNumber});
+  const SpaceScreen({
+    super.key,
+    this.initialDifficulty,
+    this.levelNumber,
+    this.boosters = const {},
+  });
 
   final String? initialDifficulty;
   final int? levelNumber;
+
+  /// Boosters bought for this run; they only apply to the first attempt.
+  final Set<String> boosters;
 
   @override
   State<SpaceScreen> createState() => _SpaceScreenState();
@@ -81,6 +89,8 @@ class _SpaceScreenState extends State<SpaceScreen>
   Offset? _shipTarget;
   int _lives = 3;
   int _power = 1;
+  int _shield = 0;
+  bool _boostersUsed = false;
   double _fireCd = 0;
   double _spawnCd = 1;
   double _invuln = 0;
@@ -126,6 +136,12 @@ class _SpaceScreenState extends State<SpaceScreen>
     _bossLevel = _level % 10 == 0;
     _lives = 3;
     _power = 1;
+    _shield = 0;
+    if (!_boostersUsed) {
+      _boostersUsed = true;
+      if (widget.boosters.contains('space_power')) _power = 3;
+      if (widget.boosters.contains('space_shield')) _shield = 2;
+    }
     _kills = 0;
     _score = 0;
     _bossSpawned = false;
@@ -363,13 +379,21 @@ class _SpaceScreenState extends State<SpaceScreen>
           if (e.kind != _EnemyKind.boss) e.hp = 0;
         }
         _enemies.removeWhere((e) => e.hp <= 0);
-        _lives--;
-        _power = max(1, _power - 1);
-        _invuln = 1.6;
-        _shake = 12;
-        _burst(_ship, const Color(0xFFFF5252), 26, 260);
-        context.read<AppProvider>().sound.playError();
-        if (_lives <= 0) _finish(false);
+        if (_shield > 0) {
+          _shield--;
+          _invuln = 1.0;
+          _shake = 6;
+          _burst(_ship, const Color(0xFF69F0AE), 22, 220);
+          context.read<AppProvider>().sound.playTap();
+        } else {
+          _lives--;
+          _power = max(1, _power - 1);
+          _invuln = 1.6;
+          _shake = 12;
+          _burst(_ship, const Color(0xFFFF5252), 26, 260);
+          context.read<AppProvider>().sound.playError();
+          if (_lives <= 0) _finish(false);
+        }
       }
     }
   }
@@ -489,6 +513,12 @@ class _SpaceScreenState extends State<SpaceScreen>
                   value: '$_lives',
                   color: const Color(0xFFFF5252),
                 ),
+                if (_shield > 0)
+                  HudStat(
+                    icon: Icons.shield_rounded,
+                    value: '$_shield',
+                    color: const Color(0xFF69F0AE),
+                  ),
                 HudStat(
                   icon: _bossLevel && remaining == 0
                       ? Icons.whatshot_rounded
@@ -833,6 +863,23 @@ class _SpacePainter extends CustomPainter {
       canvas.drawOval(
         Rect.fromCenter(center: p + const Offset(0, -6), width: 8, height: 14),
         Paint()..color = const Color(0xFF263238),
+      );
+    }
+
+    // Shield bubble.
+    if (s._shield > 0 && s._lives > 0) {
+      canvas.drawCircle(
+        s._ship,
+        36 + sin(s._time * 6) * 2,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5 + s._shield
+          ..color = const Color(0xFF69F0AE).withValues(alpha: 0.7),
+      );
+      canvas.drawCircle(
+        s._ship,
+        36,
+        Paint()..color = const Color(0xFF69F0AE).withValues(alpha: 0.08),
       );
     }
 

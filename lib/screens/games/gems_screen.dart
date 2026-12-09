@@ -13,10 +13,18 @@ import '../../widgets/premium.dart';
 /// a "line" gem that clears its whole row or column when matched; lines of 5
 /// create a nova that clears every gem of that colour.
 class GemsScreen extends StatefulWidget {
-  const GemsScreen({super.key, this.initialDifficulty, this.levelNumber});
+  const GemsScreen({
+    super.key,
+    this.initialDifficulty,
+    this.levelNumber,
+    this.boosters = const {},
+  });
 
   final String? initialDifficulty;
   final int? levelNumber;
+
+  /// Boosters bought for this run; they only apply to the first attempt.
+  final Set<String> boosters;
 
   @override
   State<GemsScreen> createState() => _GemsScreenState();
@@ -69,6 +77,7 @@ class _GemsScreenState extends State<GemsScreen> {
   Offset? _panStart;
   Point<int>? _panCell;
 
+  bool _boostersUsed = false;
   String? _popup;
   int _popupKey = 0;
 
@@ -105,7 +114,20 @@ class _GemsScreenState extends State<GemsScreen> {
         _grid[r][c] = _Gem(_nextId++, type, r, c);
       }
     }
-    if (!_hasMoves()) _start();
+    if (!_hasMoves()) {
+      _start();
+      return;
+    }
+    if (!_boostersUsed) {
+      _boostersUsed = true;
+      if (widget.boosters.contains('gems_moves')) _moves += 5;
+      if (widget.boosters.contains('gems_nova')) {
+        final gems = _allGems.toList()..shuffle(_rnd);
+        gems[0].special = _Special.nova;
+        gems[1].special = _Special.row;
+        gems[2].special = _Special.col;
+      }
+    }
   }
 
   Iterable<_Gem> get _allGems sync* {

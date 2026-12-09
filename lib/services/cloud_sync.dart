@@ -199,6 +199,20 @@ class CloudSync {
           'purchase_item',
           params: {'p_item_id': payload['item_id']},
         );
+      case 'chest':
+        await _client.rpc(
+          'claim_chest',
+          params: {'p_chest_id': payload['chest_id']},
+        );
+      case 'spend':
+        await _client.rpc(
+          'spend_coins',
+          params: {
+            'p_client_id': payload['client_id'],
+            'p_amount': payload['amount'],
+            'p_reason': payload['reason'],
+          },
+        );
       case 'username':
         await _client.rpc(
           'update_username',

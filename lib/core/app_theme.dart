@@ -29,16 +29,40 @@ class AppTheme {
     cardColor: _cardLight,
     textTheme: GoogleFonts.poppinsTextTheme(
       const TextTheme(
-        displayLarge: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF2D2D3A)),
-        displayMedium: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D2D3A)),
-        headlineLarge: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF2D2D3A)),
-        headlineMedium: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D2D3A)),
-        headlineSmall: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D2D3A)),
-        titleLarge: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D2D3A)),
-        titleMedium: TextStyle(fontWeight: FontWeight.w500, color: Color(0xFF2D2D3A)),
+        displayLarge: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF2D2D3A),
+        ),
+        displayMedium: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF2D2D3A),
+        ),
+        headlineLarge: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF2D2D3A),
+        ),
+        headlineMedium: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF2D2D3A),
+        ),
+        headlineSmall: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF2D2D3A),
+        ),
+        titleLarge: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF2D2D3A),
+        ),
+        titleMedium: TextStyle(
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF2D2D3A),
+        ),
         bodyLarge: TextStyle(color: Color(0xFF4A4A5A)),
         bodyMedium: TextStyle(color: Color(0xFF4A4A5A)),
-        labelLarge: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D2D3A)),
+        labelLarge: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF2D2D3A),
+        ),
       ),
     ),
     appBarTheme: AppBarTheme(
@@ -59,7 +83,10 @@ class AppTheme {
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 16),
+        textStyle: GoogleFonts.poppins(
+          fontWeight: FontWeight.w600,
+          fontSize: 16,
+        ),
       ),
     ),
     cardTheme: CardThemeData(
@@ -73,7 +100,10 @@ class AppTheme {
       unselectedItemColor: const Color(0xFFB0B0C0),
       type: BottomNavigationBarType.fixed,
       elevation: 0,
-      selectedLabelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12),
+      selectedLabelStyle: GoogleFonts.poppins(
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+      ),
       unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
     ),
   );
@@ -92,16 +122,40 @@ class AppTheme {
     cardColor: _cardDark,
     textTheme: GoogleFonts.poppinsTextTheme(
       const TextTheme(
-        displayLarge: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFE8E8F0)),
-        displayMedium: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFE8E8F0)),
-        headlineLarge: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFE8E8F0)),
-        headlineMedium: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFE8E8F0)),
-        headlineSmall: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFE8E8F0)),
-        titleLarge: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFE8E8F0)),
-        titleMedium: TextStyle(fontWeight: FontWeight.w500, color: Color(0xFFE8E8F0)),
+        displayLarge: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: Color(0xFFE8E8F0),
+        ),
+        displayMedium: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFE8E8F0),
+        ),
+        headlineLarge: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: Color(0xFFE8E8F0),
+        ),
+        headlineMedium: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFE8E8F0),
+        ),
+        headlineSmall: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFE8E8F0),
+        ),
+        titleLarge: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFE8E8F0),
+        ),
+        titleMedium: TextStyle(
+          fontWeight: FontWeight.w500,
+          color: Color(0xFFE8E8F0),
+        ),
         bodyLarge: TextStyle(color: Color(0xFFB0B0C8)),
         bodyMedium: TextStyle(color: Color(0xFFB0B0C8)),
-        labelLarge: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFE8E8F0)),
+        labelLarge: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFE8E8F0),
+        ),
       ),
     ),
     appBarTheme: AppBarTheme(
@@ -122,7 +176,10 @@ class AppTheme {
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 16),
+        textStyle: GoogleFonts.poppins(
+          fontWeight: FontWeight.w600,
+          fontSize: 16,
+        ),
       ),
     ),
     cardTheme: CardThemeData(
@@ -136,7 +193,10 @@ class AppTheme {
       unselectedItemColor: const Color(0xFF6A6A80),
       type: BottomNavigationBarType.fixed,
       elevation: 0,
-      selectedLabelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12),
+      selectedLabelStyle: GoogleFonts.poppins(
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+      ),
       unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
     ),
   );

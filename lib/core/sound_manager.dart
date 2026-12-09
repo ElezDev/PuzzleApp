@@ -61,16 +61,15 @@ class SoundManager {
 
   Future<void> _playMusic(String asset) {
     _desiredMusic = asset;
-    _musicTask = _musicTask?.then((_) => _playMusicNow(asset)) ??
-        _playMusicNow(asset);
+    _musicTask =
+        _musicTask?.then((_) => _playMusicNow(asset)) ?? _playMusicNow(asset);
     return _musicTask!;
   }
 
   Future<void> _playMusicNow(String asset) async {
     if (!_musicEnabled) return;
     try {
-      if (_currentMusic == asset &&
-          _musicPlayer.state == PlayerState.playing) {
+      if (_currentMusic == asset && _musicPlayer.state == PlayerState.playing) {
         return;
       }
       await _musicPlayer.stop();
@@ -98,7 +97,15 @@ class SoundManager {
   Future<void> playMenuMusic() => _playMusic('music_menu.wav');
 
   Future<void> playGameMusic(String gameId) {
-    final arcade = {'tetris', '2048', 'breakout', 'gems', 'space', 'snake', 'stack'};
+    final arcade = {
+      'tetris',
+      '2048',
+      'breakout',
+      'gems',
+      'space',
+      'snake',
+      'stack',
+    };
     return _playMusic(
       arcade.contains(gameId) ? 'music_arcade.wav' : 'music_game.wav',
     );

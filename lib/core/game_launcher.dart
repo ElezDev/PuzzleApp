@@ -22,6 +22,7 @@ import '../screens/games/tetris_screen.dart';
 import '../screens/games/tic_tac_toe_screen.dart';
 import '../screens/level_map_screen.dart';
 import '../widgets/game_background.dart';
+import '../widgets/lives.dart';
 
 /// Single place that knows how to build and open every game.
 class GameLauncher {
@@ -29,6 +30,7 @@ class GameLauncher {
     String id, {
     String? difficulty,
     int? levelNumber,
+    Set<String> boosters = const {},
   }) {
     switch (id) {
       case 'tic_tac_toe':
@@ -57,21 +59,25 @@ class GameLauncher {
         return GemsScreen(
           initialDifficulty: difficulty,
           levelNumber: levelNumber,
+          boosters: boosters,
         );
       case 'snake':
         return SnakeScreen(
           initialDifficulty: difficulty,
           levelNumber: levelNumber,
+          boosters: boosters,
         );
       case 'space':
         return SpaceScreen(
           initialDifficulty: difficulty,
           levelNumber: levelNumber,
+          boosters: boosters,
         );
       case 'stack':
         return StackScreen(
           initialDifficulty: difficulty,
           levelNumber: levelNumber,
+          boosters: boosters,
         );
     }
     return null;
@@ -118,17 +124,27 @@ class GameLauncher {
     GameInfo game, {
     LevelSpec? level,
     String? difficulty,
+    Set<String> boosters = const {},
   }) async {
     if (!_checkUnlocked(context, game)) return;
     final provider = context.read<AppProvider>();
+    if (level != null && provider.lives <= 0) {
+      final hasLife = await showLivesSheet(context);
+      if (!hasLife || !context.mounted) return;
+    }
+    final used = level != null
+        ? provider.useBoosters(boosters)
+        : const <String>{};
     final screen = buildScreen(
       game.id,
       difficulty: level?.difficulty ?? difficulty,
       levelNumber: level?.number,
+      boosters: used,
     );
     if (screen == null) return;
     if (level != null) {
       provider.startLevel(level);
+      provider.consumeLife();
     } else {
       provider.endLevelSession();
     }

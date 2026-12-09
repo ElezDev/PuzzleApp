@@ -132,7 +132,7 @@ class _BreakoutScreenState extends State<BreakoutScreen>
   void _launchBall() {
     _ballX = _width / 2;
     _ballY = _paddleY - _radius - 4;
-    final angle = pi * (135 + Random().nextInt(40) ) / 180; // upward cone
+    final angle = pi * (135 + Random().nextInt(40)) / 180; // upward cone
     _vx = _speed * cos(angle);
     _vy = -_speed * sin(angle);
     if (Random().nextBool()) _vx = -_vx;
@@ -220,8 +220,7 @@ class _BreakoutScreenState extends State<BreakoutScreen>
     }
   }
 
-  bool _circleRectHit(
-      double cx, double cy, double r, _Brick brick) {
+  bool _circleRectHit(double cx, double cy, double r, _Brick brick) {
     final closestX = cx.clamp(brick.x, brick.x + brick.w);
     final closestY = cy.clamp(brick.y, brick.y + brick.h);
     final dx = cx - closestX;
@@ -251,11 +250,11 @@ class _BreakoutScreenState extends State<BreakoutScreen>
     final score = won ? _score + difficultyBonus : max(0, _score ~/ 2);
 
     context.read<AppProvider>().recordGame(
-          gameType: 'breakout',
-          difficulty: _difficulty,
-          score: score,
-          won: won,
-        );
+      gameType: 'breakout',
+      difficulty: _difficulty,
+      score: score,
+      won: won,
+    );
 
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
@@ -345,8 +344,10 @@ class _BreakoutScreenState extends State<BreakoutScreen>
                     return GestureDetector(
                       onHorizontalDragUpdate: (d) {
                         setState(() {
-                          _paddleX = (_paddleX + d.delta.dx)
-                              .clamp(_paddleW / 2, _width - _paddleW / 2);
+                          _paddleX = (_paddleX + d.delta.dx).clamp(
+                            _paddleW / 2,
+                            _width - _paddleW / 2,
+                          );
                         });
                       },
                       child: ClipRRect(

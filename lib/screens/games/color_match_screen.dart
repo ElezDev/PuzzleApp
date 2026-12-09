@@ -277,7 +277,9 @@ class _ColorMatchScreenState extends State<ColorMatchScreen>
                         child: Icon(
                           Icons.favorite_rounded,
                           size: 20,
-                          color: i < _lives ? AppTheme.error : Colors.grey.withValues(alpha: 0.3),
+                          color: i < _lives
+                              ? AppTheme.error
+                              : Colors.grey.withValues(alpha: 0.3),
                         ),
                       ),
                     ),
@@ -345,7 +347,9 @@ class _ColorMatchScreenState extends State<ColorMatchScreen>
                     child: Container(
                       width: 140,
                       padding: const EdgeInsets.symmetric(
-                          vertical: 16, horizontal: 20),
+                        vertical: 16,
+                        horizontal: 20,
+                      ),
                       decoration: BoxDecoration(
                         color: _options[i],
                         borderRadius: BorderRadius.circular(16),

@@ -28,88 +28,211 @@ class _HangmanScreenState extends State<HangmanScreen> {
   int _score = 0;
   bool _gameOver = false;
 
-  static const _keyboardRows = [
-    'QWERTYUIOP',
-    'ASDFGHJKLÑ',
-    'ZXCVBNM',
-  ];
+  static const _keyboardRows = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
 
   static const _wordsEasy = [
     _HangmanWord('CASA', 'lugar', 'Lugar donde vives', 'Place where you live'),
-    _HangmanWord('GATO', 'animal', 'Animal doméstico que dice miau',
-        'Pet that says meow'),
-    _HangmanWord('LUNA', 'naturaleza', 'Brilla en el cielo de noche',
-        'Shines in the night sky'),
-    _HangmanWord('MESA', 'objeto', 'Mueble donde comes o trabajas',
-        'Furniture where you eat or work'),
+    _HangmanWord(
+      'GATO',
+      'animal',
+      'Animal doméstico que dice miau',
+      'Pet that says meow',
+    ),
+    _HangmanWord(
+      'LUNA',
+      'naturaleza',
+      'Brilla en el cielo de noche',
+      'Shines in the night sky',
+    ),
+    _HangmanWord(
+      'MESA',
+      'objeto',
+      'Mueble donde comes o trabajas',
+      'Furniture where you eat or work',
+    ),
     _HangmanWord('ROJO', 'color', 'Color de la sangre', 'Color of blood'),
-    _HangmanWord('AGUA', 'naturaleza', 'Líquido esencial para vivir',
-        'Essential liquid for life'),
-    _HangmanWord('LIBRO', 'objeto', 'Tiene páginas para leer',
-        'Has pages to read'),
-    _HangmanWord('PERRO', 'animal', 'El mejor amigo del hombre',
-        'Man\'s best friend'),
-    _HangmanWord('CIELO', 'naturaleza', 'Está sobre nosotros',
-        'It is above us'),
-    _HangmanWord('NIEVE', 'naturaleza', 'Blanca, cae en invierno',
-        'White, falls in winter'),
+    _HangmanWord(
+      'AGUA',
+      'naturaleza',
+      'Líquido esencial para vivir',
+      'Essential liquid for life',
+    ),
+    _HangmanWord(
+      'LIBRO',
+      'objeto',
+      'Tiene páginas para leer',
+      'Has pages to read',
+    ),
+    _HangmanWord(
+      'PERRO',
+      'animal',
+      'El mejor amigo del hombre',
+      'Man\'s best friend',
+    ),
+    _HangmanWord(
+      'CIELO',
+      'naturaleza',
+      'Está sobre nosotros',
+      'It is above us',
+    ),
+    _HangmanWord(
+      'NIEVE',
+      'naturaleza',
+      'Blanca, cae en invierno',
+      'White, falls in winter',
+    ),
     _HangmanWord('PLAYA', 'lugar', 'Arena junto al mar', 'Sand by the sea'),
-    _HangmanWord('TIGRE', 'animal', 'Felino naranja con rayas',
-        'Orange feline with stripes'),
-    _HangmanWord('FUEGO', 'naturaleza', 'Está caliente y quema',
-        'It is hot and burns'),
-    _HangmanWord('NUBE', 'naturaleza', 'Flota blanca en el cielo',
-        'Floats white in the sky'),
+    _HangmanWord(
+      'TIGRE',
+      'animal',
+      'Felino naranja con rayas',
+      'Orange feline with stripes',
+    ),
+    _HangmanWord(
+      'FUEGO',
+      'naturaleza',
+      'Está caliente y quema',
+      'It is hot and burns',
+    ),
+    _HangmanWord(
+      'NUBE',
+      'naturaleza',
+      'Flota blanca en el cielo',
+      'Floats white in the sky',
+    ),
   ];
 
   static const _wordsMedium = [
-    _HangmanWord('ESCUELA', 'lugar', 'Lugar donde aprendes',
-        'Place where you learn'),
-    _HangmanWord('VENTANA', 'objeto', 'Abertura para ver afuera',
-        'Opening to see outside'),
-    _HangmanWord('JARDIN', 'lugar', 'Lugar con plantas y flores',
-        'Place with plants and flowers'),
-    _HangmanWord('MUSICA', 'arte', 'Arte hecha de sonidos',
-        'Art made of sounds'),
-    _HangmanWord('CIUDAD', 'lugar', 'Conjunto grande de calles y edificios',
-        'Large set of streets and buildings'),
-    _HangmanWord('CAMINO', 'lugar', 'Vía por donde se anda',
-        'Path used to walk'),
-    _HangmanWord('PASTEL', 'comida', 'Dulce de cumpleaños',
-        'Birthday sweet'),
-    _HangmanWord('PLANETA', 'naturaleza', 'Gira alrededor del Sol',
-        'Orbits around the Sun'),
-    _HangmanWord('ANIMAL', 'naturaleza', 'Ser vivo que se mueve',
-        'Living being that moves'),
-    _HangmanWord('BOTELLA', 'objeto', 'Recipiente para líquidos',
-        'Container for liquids'),
-    _HangmanWord('PELOTA', 'objeto', 'Sirve para jugar y rebota',
-        'Used to play and bounces'),
-    _HangmanWord('VENTILADOR', 'objeto', 'Aparato que da aire',
-        'Device that blows air'),
+    _HangmanWord(
+      'ESCUELA',
+      'lugar',
+      'Lugar donde aprendes',
+      'Place where you learn',
+    ),
+    _HangmanWord(
+      'VENTANA',
+      'objeto',
+      'Abertura para ver afuera',
+      'Opening to see outside',
+    ),
+    _HangmanWord(
+      'JARDIN',
+      'lugar',
+      'Lugar con plantas y flores',
+      'Place with plants and flowers',
+    ),
+    _HangmanWord(
+      'MUSICA',
+      'arte',
+      'Arte hecha de sonidos',
+      'Art made of sounds',
+    ),
+    _HangmanWord(
+      'CIUDAD',
+      'lugar',
+      'Conjunto grande de calles y edificios',
+      'Large set of streets and buildings',
+    ),
+    _HangmanWord(
+      'CAMINO',
+      'lugar',
+      'Vía por donde se anda',
+      'Path used to walk',
+    ),
+    _HangmanWord('PASTEL', 'comida', 'Dulce de cumpleaños', 'Birthday sweet'),
+    _HangmanWord(
+      'PLANETA',
+      'naturaleza',
+      'Gira alrededor del Sol',
+      'Orbits around the Sun',
+    ),
+    _HangmanWord(
+      'ANIMAL',
+      'naturaleza',
+      'Ser vivo que se mueve',
+      'Living being that moves',
+    ),
+    _HangmanWord(
+      'BOTELLA',
+      'objeto',
+      'Recipiente para líquidos',
+      'Container for liquids',
+    ),
+    _HangmanWord(
+      'PELOTA',
+      'objeto',
+      'Sirve para jugar y rebota',
+      'Used to play and bounces',
+    ),
+    _HangmanWord(
+      'VENTILADOR',
+      'objeto',
+      'Aparato que da aire',
+      'Device that blows air',
+    ),
   ];
 
   static const _wordsHard = [
-    _HangmanWord('ELEFANTE', 'animal', 'Animal enorme con trompa',
-        'Huge animal with a trunk'),
-    _HangmanWord('MARIPOSA', 'animal', 'Insecto de alas coloridas',
-        'Insect with colorful wings'),
-    _HangmanWord('BIBLIOTECA', 'lugar', 'Lugar lleno de libros',
-        'Place full of books'),
-    _HangmanWord('CHOCOLATE', 'comida', 'Dulce hecho de cacao',
-        'Sweet made from cocoa'),
-    _HangmanWord('TELESCOPIO', 'objeto', 'Instrumento para ver las estrellas',
-        'Instrument to see the stars'),
-    _HangmanWord('MONTAÑA', 'naturaleza', 'Gran elevación de terreno',
-        'Large elevation of land'),
-    _HangmanWord('ARAÑA', 'animal', 'Animal que teje telarañas',
-        'Animal that weaves webs'),
-    _HangmanWord('ESPAÑA', 'lugar', 'País donde se habla español',
-        'Country where Spanish is spoken'),
-    _HangmanWord('CALABAZA', 'comida', 'Verdura naranja de Halloween',
-        'Orange Halloween vegetable'),
-    _HangmanWord('DINOSAURIO', 'animal', 'Reptil gigante ya extinto',
-        'Giant reptile now extinct'),
+    _HangmanWord(
+      'ELEFANTE',
+      'animal',
+      'Animal enorme con trompa',
+      'Huge animal with a trunk',
+    ),
+    _HangmanWord(
+      'MARIPOSA',
+      'animal',
+      'Insecto de alas coloridas',
+      'Insect with colorful wings',
+    ),
+    _HangmanWord(
+      'BIBLIOTECA',
+      'lugar',
+      'Lugar lleno de libros',
+      'Place full of books',
+    ),
+    _HangmanWord(
+      'CHOCOLATE',
+      'comida',
+      'Dulce hecho de cacao',
+      'Sweet made from cocoa',
+    ),
+    _HangmanWord(
+      'TELESCOPIO',
+      'objeto',
+      'Instrumento para ver las estrellas',
+      'Instrument to see the stars',
+    ),
+    _HangmanWord(
+      'MONTAÑA',
+      'naturaleza',
+      'Gran elevación de terreno',
+      'Large elevation of land',
+    ),
+    _HangmanWord(
+      'ARAÑA',
+      'animal',
+      'Animal que teje telarañas',
+      'Animal that weaves webs',
+    ),
+    _HangmanWord(
+      'ESPAÑA',
+      'lugar',
+      'País donde se habla español',
+      'Country where Spanish is spoken',
+    ),
+    _HangmanWord(
+      'CALABAZA',
+      'comida',
+      'Verdura naranja de Halloween',
+      'Orange Halloween vegetable',
+    ),
+    _HangmanWord(
+      'DINOSAURIO',
+      'animal',
+      'Reptil gigante ya extinto',
+      'Giant reptile now extinct',
+    ),
   ];
 
   int get _maxWrong {
@@ -190,8 +313,8 @@ class _HangmanScreenState extends State<HangmanScreen> {
     final difficultyBonus = _difficulty == 'Fácil'
         ? 0
         : _difficulty == 'Medio'
-            ? 20
-            : 40;
+        ? 20
+        : 40;
     final remaining = _maxWrong - _wrong;
     _score = won
         ? _word.length * 10 + remaining * 15 + difficultyBonus
@@ -297,12 +420,8 @@ class _HangmanScreenState extends State<HangmanScreen> {
                   const SizedBox(width: 8),
                   _InfoChip(
                     icon: Icons.lightbulb_outline_rounded,
-                    label: _hintRevealed
-                        ? strings.hintLabel
-                        : strings.showHint,
-                    color: _hintRevealed
-                        ? AppTheme.success
-                        : AppTheme.warning,
+                    label: _hintRevealed ? strings.hintLabel : strings.showHint,
+                    color: _hintRevealed ? AppTheme.success : AppTheme.warning,
                     onTap: _hintRevealed || _gameOver
                         ? null
                         : () => setState(() => _hintRevealed = true),
@@ -350,11 +469,14 @@ class _HangmanScreenState extends State<HangmanScreen> {
                           runSpacing: 12,
                           children: _word
                               .split('')
-                              .map((letter) => _LetterBox(
-                                    letter: letter,
-                                    revealed: _guessed.contains(letter) ||
-                                        _gameOver && _wrong >= _maxWrong,
-                                  ))
+                              .map(
+                                (letter) => _LetterBox(
+                                  letter: letter,
+                                  revealed:
+                                      _guessed.contains(letter) ||
+                                      _gameOver && _wrong >= _maxWrong,
+                                ),
+                              )
                               .toList(),
                         ),
                       ],
@@ -398,8 +520,8 @@ class _HangmanScreenState extends State<HangmanScreen> {
                             state: !_guessed.contains(letter)
                                 ? _KeyState.idle
                                 : _word.contains(letter)
-                                    ? _KeyState.correct
-                                    : _KeyState.wrong,
+                                ? _KeyState.correct
+                                : _KeyState.wrong,
                             onTap: () => _onLetterTap(letter),
                           );
                         }).toList(),
@@ -436,9 +558,9 @@ class _KeyButton extends StatelessWidget {
       _KeyState.correct => (AppTheme.success, Colors.white),
       _KeyState.wrong => (AppTheme.error.withValues(alpha: 0.85), Colors.white),
       _KeyState.idle => (
-          theme.cardColor,
-          theme.textTheme.bodyLarge?.color ?? Colors.black,
-        ),
+        theme.cardColor,
+        theme.textTheme.bodyLarge?.color ?? Colors.black,
+      ),
     };
 
     return Padding(

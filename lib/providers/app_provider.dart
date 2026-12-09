@@ -8,6 +8,7 @@ import '../core/sound_manager.dart';
 import '../models/shop_item.dart';
 import '../models/app_background.dart';
 import '../models/game_info.dart';
+import '../models/booster.dart';
 import '../models/game_levels.dart';
 import '../models/game_record.dart';
 import '../models/leaderboard_entry.dart';
@@ -45,6 +46,17 @@ class AppProvider extends ChangeNotifier {
   LevelSpec? _activeLevel;
   LevelOutcome? _lastLevelOutcome;
   LevelSpec? _pendingNextLevel;
+
+  // Lives: one is charged when a level starts and refunded when it's passed.
+  static const int maxLives = 5;
+  static const Duration lifeRegen = Duration(minutes: 20);
+  static const int refillPrice = 60;
+  int _lives = maxLives;
+  int _livesStamp = 0; // ms epoch the current regen countdown started
+  bool _attemptCharged = false;
+
+  final Map<String, int> _boosters = {};
+  final Set<String> _claimedChests = {};
 
   bool get isDarkMode => _isDarkMode;
   bool get soundEnabled => _soundEnabled;
@@ -124,6 +136,7 @@ class AppProvider extends ChangeNotifier {
   /// game (at the level's difficulty) is scored against the level.
   void startLevel(LevelSpec level) {
     _activeLevel = level;
+    _attemptCharged = false;
     _lastLevelOutcome = null;
   }
 
@@ -146,7 +159,205 @@ class AppProvider extends ChangeNotifier {
     return next;
   }
 
-  void _applyLevelResult(String gameType, String difficulty, int score, bool won) {
+  // ── Lives ──
+
+  int get _nowMs => DateTime.now().millisecondsSinceEpoch;
+
+  void _regenLives() {
+    if (_lives >= maxLives) return;
+    final elapsed = _nowMs - _livesStamp;
+    final gained = elapsed ~/ lifeRegen.inMilliseconds;
+    if (gained <= 0) return;
+    _lives = min(maxLives, _lives + gained);
+    _livesStamp += gained * lifeRegen.inMilliseconds;
+    if (_lives >= maxLives) _livesStamp = _nowMs;
+    unawaited(_saveLives());
+  }
+
+  int get lives {
+    _regenLives();
+    return _lives;
+  }
+
+  /// Time until the next life, or null when lives are full.
+  Duration? get nextLifeIn {
+    _regenLives();
+    if (_lives >= maxLives) return null;
+    final left = lifeRegen.inMilliseconds - (_nowMs - _livesStamp);
+    return Duration(milliseconds: max(0, left));
+  }
+
+  /// Charges one life for a level attempt. False when none are left.
+  bool consumeLife() {
+    _regenLives();
+    if (_lives <= 0) return false;
+    if (_lives >= maxLives) _livesStamp = _nowMs;
+    _lives--;
+    _attemptCharged = true;
+    unawaited(_saveLives());
+    notifyListeners();
+    return true;
+  }
+
+  void _refundLife() {
+    _lives = min(maxLives, _lives + 1);
+    unawaited(_saveLives());
+  }
+
+  Future<bool> refillLives() async {
+    _regenLives();
+    if (_lives >= maxLives) return true;
+    if (!await _spendCoins(refillPrice, 'lives:refill')) return false;
+    _lives = maxLives;
+    _livesStamp = _nowMs;
+    await _saveLives();
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> _saveLives() async {
+    await _db.setSetting('lives_count', '$_lives');
+    await _db.setSetting('lives_stamp', '$_livesStamp');
+  }
+
+  // ── Boosters ──
+
+  int boosterCount(String id) => _boosters[id] ?? 0;
+
+  Future<bool> buyBooster(Booster booster) async {
+    final paid = await _spendCoins(booster.price, 'booster:${booster.id}');
+    if (!paid) return false;
+    _boosters[booster.id] = boosterCount(booster.id) + 1;
+    await _saveBoosters();
+    notifyListeners();
+    return true;
+  }
+
+  /// Takes the chosen boosters out of the inventory for one level run.
+  Set<String> useBoosters(Set<String> ids) {
+    final used = <String>{};
+    for (final id in ids) {
+      final count = boosterCount(id);
+      if (count <= 0) continue;
+      _boosters[id] = count - 1;
+      used.add(id);
+    }
+    if (used.isNotEmpty) {
+      unawaited(_saveBoosters());
+      notifyListeners();
+    }
+    return used;
+  }
+
+  Future<void> _saveBoosters() =>
+      _db.setSetting('boosters', jsonEncode(_boosters));
+
+  // ── Star chests ──
+
+  int chapterStars(String gameId, int chapter) {
+    final first = chapter * GameLevels.perChapter + 1;
+    var total = 0;
+    for (var n = first; n < first + GameLevels.perChapter; n++) {
+      total += starsFor(gameId, n);
+    }
+    return total;
+  }
+
+  bool chestClaimed(String gameId, int chapter, int tier) =>
+      _claimedChests.contains(StarChest.id(gameId, chapter, tier));
+
+  bool chestReady(String gameId, int chapter, int tier) =>
+      !chestClaimed(gameId, chapter, tier) &&
+      chapterStars(gameId, chapter) >= StarChest.starThresholds[tier];
+
+  int readyChests(String gameId, int chapter) =>
+      [0, 1, 2].where((tier) => chestReady(gameId, chapter, tier)).length;
+
+  /// Opens a chest. Returns the boosters granted (coins are fixed per tier),
+  /// or null when the chest isn't ready.
+  Future<List<Booster>?> claimChest(
+    String gameId,
+    int chapter,
+    int tier,
+  ) async {
+    if (!chestReady(gameId, chapter, tier)) return null;
+    final id = StarChest.id(gameId, chapter, tier);
+    _claimedChests.add(id);
+    await _db.setSetting('chests_claimed', jsonEncode(_claimedChests.toList()));
+
+    await _db.addCoins(StarChest.coinRewards[tier]);
+    if (await _shouldQueue()) {
+      await _db.enqueueSync('chest', jsonEncode({'chest_id': id}));
+    }
+
+    final pool = Booster.forGame(gameId);
+    final granted = <Booster>[];
+    if (pool.isNotEmpty) {
+      for (var i = 0; i < StarChest.boosterRewards[tier]; i++) {
+        final b = pool[_ids.nextInt(pool.length)];
+        _boosters[b.id] = boosterCount(b.id) + 1;
+        granted.add(b);
+      }
+      await _saveBoosters();
+    }
+    await _reloadProgress();
+    notifyListeners();
+    _scheduleFlush();
+    return granted;
+  }
+
+  /// Spends coins locally and queues the same spend for the server, which
+  /// owns the balance for signed-in players.
+  Future<bool> _spendCoins(int amount, String reason) async {
+    if (!await _db.spendCoins(amount)) return false;
+    if (await _shouldQueue()) {
+      await _db.enqueueSync(
+        'spend',
+        jsonEncode({
+          'client_id': _newClientId(),
+          'amount': amount,
+          'reason': reason,
+        }),
+      );
+    }
+    await _reloadProgress();
+    notifyListeners();
+    _scheduleFlush();
+    return true;
+  }
+
+  Future<void> _loadEconomy() async {
+    final livesRaw = await _db.getSetting('lives_count');
+    final stampRaw = await _db.getSetting('lives_stamp');
+    _lives = int.tryParse(livesRaw ?? '') ?? maxLives;
+    _livesStamp = int.tryParse(stampRaw ?? '') ?? _nowMs;
+    _regenLives();
+
+    _boosters.clear();
+    final boostersRaw = await _db.getSetting('boosters');
+    if (boostersRaw != null && boostersRaw.isNotEmpty) {
+      try {
+        (jsonDecode(boostersRaw) as Map<String, dynamic>).forEach((k, v) {
+          _boosters[k] = (v as num).toInt();
+        });
+      } catch (_) {}
+    }
+
+    _claimedChests.clear();
+    final chestsRaw = await _db.getSetting('chests_claimed');
+    if (chestsRaw != null && chestsRaw.isNotEmpty) {
+      try {
+        _claimedChests.addAll((jsonDecode(chestsRaw) as List).cast<String>());
+      } catch (_) {}
+    }
+  }
+
+  void _applyLevelResult(
+    String gameType,
+    String difficulty,
+    int score,
+    bool won,
+  ) {
     final level = _activeLevel;
     if (level == null || level.gameId != gameType) return;
     // Native games scale with the level number, not the difficulty tier.
@@ -155,6 +366,10 @@ class AppProvider extends ChangeNotifier {
       return; // player switched difficulty mid-level: free play
     }
     final stars = GameLevels.starsFor(level, won, score);
+    if (_attemptCharged) {
+      _attemptCharged = false;
+      if (stars > 0) _refundLife();
+    }
     final list = _starsList(gameType);
     while (list.length < level.number) {
       list.add(0);
@@ -181,7 +396,9 @@ class AppProvider extends ChangeNotifier {
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       decoded.forEach((key, value) {
-        _levelStars[key] = (value as List).map((e) => (e as num).toInt()).toList();
+        _levelStars[key] = (value as List)
+            .map((e) => (e as num).toInt())
+            .toList();
       });
     } catch (_) {}
   }
@@ -275,6 +492,7 @@ class AppProvider extends ChangeNotifier {
     _records = await _db.getGameRecords();
     _dailyCompleted = await _db.getCompletedChallengesCount();
     await _loadLevelStars();
+    await _loadEconomy();
 
     if (_sync.isReady && _sync.isSignedIn) {
       final syncing = _sync.syncIfSignedIn();

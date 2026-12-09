@@ -47,7 +47,11 @@ void main() {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_wrap(const GemsScreen(levelNumber: 1)));
+    await tester.pumpWidget(
+      _wrap(
+        const GemsScreen(levelNumber: 1, boosters: {'gems_moves', 'gems_nova'}),
+      ),
+    );
     await _settle(tester);
     await tester.drag(find.byType(GestureDetector).last, const Offset(60, 0));
     await _settle(tester);
@@ -58,7 +62,14 @@ void main() {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_wrap(const SnakeScreen(levelNumber: 30)));
+    await tester.pumpWidget(
+      _wrap(
+        const SnakeScreen(
+          levelNumber: 30,
+          boosters: {'snake_slow', 'snake_ghost'},
+        ),
+      ),
+    );
     await _settle(tester);
     await tester.drag(find.byType(GestureDetector).last, const Offset(0, -80));
     await _settle(tester);
@@ -69,7 +80,14 @@ void main() {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_wrap(const SpaceScreen(levelNumber: 20)));
+    await tester.pumpWidget(
+      _wrap(
+        const SpaceScreen(
+          levelNumber: 20,
+          boosters: {'space_shield', 'space_power'},
+        ),
+      ),
+    );
     await _settle(tester);
     await tester.drag(find.byType(GestureDetector).last, const Offset(50, -50));
     for (var i = 0; i < 60; i++) {
@@ -82,7 +100,14 @@ void main() {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_wrap(const StackScreen(levelNumber: 1)));
+    await tester.pumpWidget(
+      _wrap(
+        const StackScreen(
+          levelNumber: 1,
+          boosters: {'stack_wide', 'stack_auto'},
+        ),
+      ),
+    );
     await _settle(tester);
     for (var i = 0; i < 4; i++) {
       await tester.tapAt(const Offset(200, 500));
@@ -101,6 +126,23 @@ void main() {
     await tester.tap(find.text('1').first);
     await _settle(tester);
     expect(find.text('Nivel 1'), findsWidgets);
+    expect(find.text('Potenciadores'), findsOneWidget);
+    expect(find.text('+5 movimientos'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Chest sheet opens from a chapter banner', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _wrap(LevelMapScreen(game: GameInfo.byId('space'))),
+    );
+    await _settle(tester);
+    await tester.tap(find.textContaining('Capítulo 1').first);
+    await _settle(tester);
+    expect(find.text('Cofres de estrellas'), findsOneWidget);
+    expect(find.text('20 ★'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

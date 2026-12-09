@@ -152,9 +152,14 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
 
   String _checkWinner() {
     const lines = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8],
-      [0, 3, 6], [1, 4, 7], [2, 5, 8],
-      [0, 4, 8], [2, 4, 6],
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
     ];
     for (final line in lines) {
       if (_board[line[0]].isNotEmpty &&
@@ -168,9 +173,14 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
 
   List<int> _getWinLine() {
     const lines = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8],
-      [0, 3, 6], [1, 4, 7], [2, 5, 8],
-      [0, 4, 8], [2, 4, 6],
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
     ];
     for (final line in lines) {
       if (_board[line[0]].isNotEmpty &&
@@ -300,8 +310,8 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
               child: Text(
                 _gameOver
                     ? (_winner.isNotEmpty
-                        ? strings.winnerText(_winner)
-                        : strings.draw)
+                          ? strings.winnerText(_winner)
+                          : strings.draw)
                     : strings.turnOf(_isXTurn ? 'X' : 'O'),
                 key: ValueKey('$_isXTurn$_gameOver'),
                 style: theme.textTheme.titleLarge?.copyWith(
@@ -333,10 +343,10 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                      ),
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                          ),
                       itemCount: 9,
                       itemBuilder: (context, index) {
                         final isWinCell = _winLine.contains(index);
@@ -344,7 +354,8 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
                           value: _board[index],
                           isWinCell: isWinCell,
                           onTap: () => _makeMove(index),
-                          disabled: _gameOver ||
+                          disabled:
+                              _gameOver ||
                               (!_vsPlayer && !_isXTurn) ||
                               _board[index].isNotEmpty,
                         );
@@ -400,18 +411,18 @@ class _ModeButton extends StatelessWidget {
               : theme.cardColor,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected
-                ? AppTheme.primaryLight
-                : Colors.transparent,
+            color: selected ? AppTheme.primaryLight : Colors.transparent,
             width: 2,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon,
-                size: 20,
-                color: selected ? AppTheme.primaryLight : null),
+            Icon(
+              icon,
+              size: 20,
+              color: selected ? AppTheme.primaryLight : null,
+            ),
             const SizedBox(width: 8),
             Text(
               label,

@@ -8,6 +8,9 @@ import '../l10n/app_strings.dart';
 import '../models/game_info.dart';
 import '../models/game_levels.dart';
 import '../providers/app_provider.dart';
+import '../models/booster.dart';
+import '../widgets/chest_sheet.dart';
+import '../widgets/lives.dart';
 import '../widgets/premium.dart';
 
 /// Saga-style winding path of levels for one game. Level 1 sits at the
@@ -24,7 +27,7 @@ class LevelMapScreen extends StatefulWidget {
 class _LevelMapScreenState extends State<LevelMapScreen>
     with SingleTickerProviderStateMixin {
   static const double _spacing = 110;
-  static const double _bottomPad = 140;
+  static const double _bottomPad = 230;
   static const double _topPad = 160;
 
   final ScrollController _scroll = ScrollController();
@@ -85,8 +88,13 @@ class _LevelMapScreenState extends State<LevelMapScreen>
     _scrollToLevel(provider.unlockedLevel(widget.game.id), animate: animate);
   }
 
-  Future<void> _play(LevelSpec level) async {
-    await GameLauncher.play(context, widget.game, level: level);
+  Future<void> _play(LevelSpec level, Set<String> boosters) async {
+    await GameLauncher.play(
+      context,
+      widget.game,
+      level: level,
+      boosters: boosters,
+    );
     if (!mounted) return;
     final next = context.read<AppProvider>().consumeNextLevelRequest();
     if (next != null && next.gameId == widget.game.id) {
@@ -122,9 +130,9 @@ class _LevelMapScreenState extends State<LevelMapScreen>
         game: widget.game,
         level: level,
         stars: provider.starsFor(widget.game.id, n),
-        onPlay: () {
+        onPlay: (boosters) {
           Navigator.pop(context);
-          _play(level);
+          _play(level, boosters);
         },
       ),
     );
@@ -236,6 +244,9 @@ class _LevelMapScreenState extends State<LevelMapScreen>
                           index: c,
                           chapter: GameLevels.chapters[c],
                           locked: c * GameLevels.perChapter + 1 > current,
+                          stars: provider.chapterStars(game.id, c),
+                          readyChests: provider.readyChests(game.id, c),
+                          onTap: () => showChestSheet(context, game, c),
                         ),
                       ),
                     ),
@@ -333,12 +344,14 @@ class _LevelMapScreenState extends State<LevelMapScreen>
                         ],
                       ),
                     ),
+                    const LivesPill(onDark: true),
+                    const SizedBox(width: 8),
                     const Icon(
                       Icons.star_rounded,
                       color: Color(0xFFFFD54F),
-                      size: 22,
+                      size: 20,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 2),
                     Text(
                       '${provider.totalStars(game.id)}',
                       style: const TextStyle(
@@ -573,55 +586,99 @@ class _ChapterBanner extends StatelessWidget {
   final int index;
   final LevelChapter chapter;
   final bool locked;
+  final int stars;
+  final int readyChests;
+  final VoidCallback onTap;
 
   const _ChapterBanner({
     required this.index,
     required this.chapter,
     required this.locked,
+    required this.stars,
+    required this.readyChests,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    return Opacity(
-      opacity: locked ? 0.55 : 1,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [chapter.colors.last, chapter.colors.first],
-          ),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.5),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: chapter.colors.last.withValues(alpha: 0.6),
-              blurRadius: 18,
+    return PressableScale(
+      onTap: onTap,
+      child: Opacity(
+        opacity: locked ? 0.55 : 1,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [chapter.colors.last, chapter.colors.first],
             ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(chapter.icon, color: Colors.white, size: 18),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                '${strings.chapterLabel(index + 1)} · ${strings.isSpanish ? chapter.nameEs : chapter.nameEn}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
-                  letterSpacing: 0.4,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.5),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: chapter.colors.last.withValues(alpha: 0.6),
+                blurRadius: 18,
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(chapter.icon, color: Colors.white, size: 18),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  '${strings.chapterLabel(index + 1)} · ${strings.isSpanish ? chapter.nameEs : chapter.nameEn}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    letterSpacing: 0.4,
+                  ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: readyChests > 0
+                      ? const Color(0xFFFFC107)
+                      : Colors.black.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.inventory_2_rounded,
+                      size: 15,
+                      color: readyChests > 0
+                          ? const Color(0xFF3E2723)
+                          : Colors.white,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      readyChests > 0
+                          ? '!' * readyChests
+                          : '$stars/${GameLevels.perChapter * 3}',
+                      style: TextStyle(
+                        color: readyChests > 0
+                            ? const Color(0xFF3E2723)
+                            : Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -781,11 +838,11 @@ class _MapPainter extends CustomPainter {
       old.accent != accent;
 }
 
-class _LevelSheet extends StatelessWidget {
+class _LevelSheet extends StatefulWidget {
   final GameInfo game;
   final LevelSpec level;
   final int stars;
-  final VoidCallback onPlay;
+  final ValueChanged<Set<String>> onPlay;
 
   const _LevelSheet({
     required this.game,
@@ -795,8 +852,54 @@ class _LevelSheet extends StatelessWidget {
   });
 
   @override
+  State<_LevelSheet> createState() => _LevelSheetState();
+}
+
+class _LevelSheetState extends State<_LevelSheet> {
+  final Set<String> _selected = {};
+
+  GameInfo get game => widget.game;
+  LevelSpec get level => widget.level;
+  int get stars => widget.stars;
+
+  Future<void> _tapBooster(Booster booster) async {
+    final provider = context.read<AppProvider>();
+    final strings = AppStrings.of(context);
+    if (provider.boosterCount(booster.id) > 0) {
+      provider.sound.playTap();
+      setState(() {
+        if (!_selected.remove(booster.id)) _selected.add(booster.id);
+      });
+      return;
+    }
+    final ok = await provider.buyBooster(booster);
+    if (!mounted) return;
+    if (ok) {
+      provider.sound.playCoin();
+      setState(() => _selected.add(booster.id));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings.boughtBooster(booster.name(strings.isSpanish))),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 1),
+        ),
+      );
+    } else {
+      provider.sound.playError();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings.notEnoughCoins),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final provider = context.watch<AppProvider>();
+    final boosters = Booster.forGame(game.id);
     final chapter = GameLevels
         .chapters[level.chapter.clamp(0, GameLevels.chapters.length - 1)];
     final native = GameLevels.nativeLevelGames.contains(game.id);
@@ -935,7 +1038,49 @@ class _LevelSheet extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              if (boosters.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  strings.boosters,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final b in boosters)
+                      Expanded(
+                        child: _BoosterChip(
+                          booster: b,
+                          count: provider.boosterCount(b.id),
+                          selected: _selected.contains(b.id),
+                          onTap: () => _tapBooster(b),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const LivesPill(onDark: true),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      strings.lifeCostHint,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.75),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
                 child: GlowButton(
@@ -943,11 +1088,125 @@ class _LevelSheet extends StatelessWidget {
                   icon: Icons.play_arrow_rounded,
                   colors: const [Color(0xFF00E676), Color(0xFF00B0FF)],
                   fontSize: 20,
-                  onTap: onPlay,
+                  onTap: () => widget.onPlay(Set.of(_selected)),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BoosterChip extends StatelessWidget {
+  final Booster booster;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _BoosterChip({
+    required this.booster,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return PressableScale(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        margin: const EdgeInsets.symmetric(horizontal: 5),
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? booster.color.withValues(alpha: 0.35)
+              : Colors.black.withValues(alpha: 0.22),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected
+                ? Colors.white
+                : booster.color.withValues(alpha: 0.5),
+            width: selected ? 2 : 1,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: booster.color.withValues(alpha: 0.6),
+                    blurRadius: 14,
+                  ),
+                ]
+              : null,
+        ),
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(booster.icon, color: booster.color, size: 30),
+                Positioned(
+                  right: -14,
+                  top: -8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: count > 0
+                          ? const Color(0xFF00C853)
+                          : const Color(0xFFFFB300),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      count > 0 ? '$count' : '+',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ),
+                if (selected)
+                  const Positioned(
+                    left: -10,
+                    top: -8,
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              booster.name(strings.isSpanish),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
+            ),
+            Text(
+              count > 0
+                  ? booster.description(strings.isSpanish)
+                  : '🪙 ${booster.price}',
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.75),
+                fontSize: 10,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -316,8 +316,8 @@ class _SudokuScreenState extends State<SudokuScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 9,
-                      ),
+                            crossAxisCount: 9,
+                          ),
                       itemCount: 81,
                       itemBuilder: (context, index) {
                         final row = index ~/ 9;
@@ -328,7 +328,8 @@ class _SudokuScreenState extends State<SudokuScreen> {
                             _selectedRow == row && _selectedCol == col;
                         final isHighlighted =
                             _selectedRow == row || _selectedCol == col;
-                        final isError = value != 0 &&
+                        final isError =
+                            value != 0 &&
                             !isFixed &&
                             value != _solution[row][col];
 
@@ -339,18 +340,19 @@ class _SudokuScreenState extends State<SudokuScreen> {
                               color: isSelected
                                   ? AppTheme.primaryLight.withValues(alpha: 0.2)
                                   : isHighlighted
-                                      ? AppTheme.primaryLight
-                                          .withValues(alpha: 0.06)
-                                      : null,
+                                  ? AppTheme.primaryLight.withValues(
+                                      alpha: 0.06,
+                                    )
+                                  : null,
                               border: Border(
                                 right: BorderSide(
                                   color: (col + 1) % 3 == 0 && col != 8
                                       ? (isDark
-                                          ? Colors.white24
-                                          : Colors.black26)
+                                            ? Colors.white24
+                                            : Colors.black26)
                                       : (isDark
-                                          ? Colors.white10
-                                          : Colors.black12),
+                                            ? Colors.white10
+                                            : Colors.black12),
                                   width: (col + 1) % 3 == 0 && col != 8
                                       ? 2
                                       : 0.5,
@@ -358,11 +360,11 @@ class _SudokuScreenState extends State<SudokuScreen> {
                                 bottom: BorderSide(
                                   color: (row + 1) % 3 == 0 && row != 8
                                       ? (isDark
-                                          ? Colors.white24
-                                          : Colors.black26)
+                                            ? Colors.white24
+                                            : Colors.black26)
                                       : (isDark
-                                          ? Colors.white10
-                                          : Colors.black12),
+                                            ? Colors.white10
+                                            : Colors.black12),
                                   width: (row + 1) % 3 == 0 && row != 8
                                       ? 2
                                       : 0.5,
@@ -380,8 +382,8 @@ class _SudokuScreenState extends State<SudokuScreen> {
                                   color: isError
                                       ? AppTheme.error
                                       : isFixed
-                                          ? null
-                                          : AppTheme.primaryLight,
+                                      ? null
+                                      : AppTheme.primaryLight,
                                 ),
                               ),
                             ),
@@ -408,8 +410,9 @@ class _SudokuScreenState extends State<SudokuScreen> {
                             onTap: () => _onNumberTap(i),
                             child: Container(
                               decoration: BoxDecoration(
-                                color: AppTheme.primaryLight
-                                    .withValues(alpha: 0.1),
+                                color: AppTheme.primaryLight.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Center(

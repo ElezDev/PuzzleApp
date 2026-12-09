@@ -117,11 +117,15 @@ class _MemoryScreenState extends State<MemoryScreen> {
     final pairs = [...selectedIcons, ...selectedIcons];
     pairs.shuffle(Random());
 
-    _cards = pairs.map((i) => _MemoryCard(
-      icon: _icons[i % _icons.length],
-      color: _cardColors[i % _cardColors.length],
-      pairId: i,
-    )).toList();
+    _cards = pairs
+        .map(
+          (i) => _MemoryCard(
+            icon: _icons[i % _icons.length],
+            color: _cardColors[i % _cardColors.length],
+            pairId: i,
+          ),
+        )
+        .toList();
 
     _firstIndex = null;
     _secondIndex = null;
@@ -307,11 +311,11 @@ class _MemoryScreenState extends State<MemoryScreen> {
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: cols,
-                            mainAxisSpacing: spacing,
-                            crossAxisSpacing: spacing,
-                            mainAxisExtent: cell,
-                          ),
+                                crossAxisCount: cols,
+                                mainAxisSpacing: spacing,
+                                crossAxisSpacing: spacing,
+                                mainAxisExtent: cell,
+                              ),
                           itemCount: _cards.length,
                           itemBuilder: (context, index) {
                             final card = _cards[index];
@@ -353,11 +357,7 @@ class _MemoryCard {
   bool isFlipped = false;
   bool isMatched = false;
 
-  _MemoryCard({
-    required this.icon,
-    required this.color,
-    required this.pairId,
-  });
+  _MemoryCard({required this.icon, required this.color, required this.pairId});
 }
 
 class _MemoryCardWidget extends StatelessWidget {

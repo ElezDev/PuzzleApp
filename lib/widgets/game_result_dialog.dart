@@ -5,6 +5,7 @@ import '../core/app_theme.dart';
 import '../l10n/app_strings.dart';
 import '../models/game_levels.dart';
 import '../providers/app_provider.dart';
+import 'lives.dart';
 import 'premium.dart';
 
 class GameResultDialog extends StatefulWidget {
@@ -43,6 +44,19 @@ class _GameResultDialogState extends State<GameResultDialog>
     );
     _scale = CurvedAnimation(parent: _anim, curve: Curves.elasticOut);
     _anim.forward();
+  }
+
+  /// In a level, every retry costs a life (refunded if the level is passed).
+  Future<void> _retry() async {
+    final provider = context.read<AppProvider>();
+    if (provider.activeLevel != null) {
+      if (provider.lives <= 0) {
+        final hasLife = await showLivesSheet(context);
+        if (!hasLife || !mounted) return;
+      }
+      provider.consumeLife();
+    }
+    widget.onPlayAgain();
   }
 
   @override
@@ -222,7 +236,7 @@ class _GameResultDialogState extends State<GameResultDialog>
                                 ? _SoftButton(
                                     icon: Icons.replay_rounded,
                                     label: strings.retry,
-                                    onTap: widget.onPlayAgain,
+                                    onTap: _retry,
                                   )
                                 : GlowButton(
                                     label: inLevel
@@ -234,7 +248,7 @@ class _GameResultDialogState extends State<GameResultDialog>
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 14,
                                     ),
-                                    onTap: widget.onPlayAgain,
+                                    onTap: _retry,
                                   ),
                           ),
                         ],

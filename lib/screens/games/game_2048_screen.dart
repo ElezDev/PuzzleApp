@@ -194,11 +194,11 @@ class _Game2048ScreenState extends State<Game2048Screen> {
 
   void _recordGame({required bool won}) {
     context.read<AppProvider>().recordGame(
-          gameType: '2048',
-          difficulty: _difficulty,
-          score: _score,
-          won: won,
-        );
+      gameType: '2048',
+      difficulty: _difficulty,
+      score: _score,
+      won: won,
+    );
   }
 
   void _showResult() {
@@ -391,9 +391,7 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEmpty = value == 0;
-    final textColor = value <= 4
-        ? const Color(0xFF776E65)
-        : Colors.white;
+    final textColor = value <= 4 ? const Color(0xFF776E65) : Colors.white;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),

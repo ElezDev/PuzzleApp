@@ -12,6 +12,7 @@ void main() {
       'confetti',
       'sparkles',
       'trophy',
+      'chest',
     ]) {
       test('$name decodes', () async {
         final bytes = await File('assets/lottie/$name.json').readAsBytes();

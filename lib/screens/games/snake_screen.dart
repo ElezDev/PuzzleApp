@@ -13,10 +13,18 @@ import '../../widgets/premium.dart';
 /// Neon snake. Speed, obstacles and wall rules scale with the level:
 /// early levels wrap around the edges, later ones make the walls deadly.
 class SnakeScreen extends StatefulWidget {
-  const SnakeScreen({super.key, this.initialDifficulty, this.levelNumber});
+  const SnakeScreen({
+    super.key,
+    this.initialDifficulty,
+    this.levelNumber,
+    this.boosters = const {},
+  });
 
   final String? initialDifficulty;
   final int? levelNumber;
+
+  /// Boosters bought for this run; they only apply to the first attempt.
+  final Set<String> boosters;
 
   @override
   State<SnakeScreen> createState() => _SnakeScreenState();
@@ -53,6 +61,8 @@ class _SnakeScreenState extends State<SnakeScreen>
   bool _running = false;
   bool _over = false;
   Offset? _panStart;
+  bool _boostersUsed = false;
+  int _ghost = 0;
 
   @override
   void initState() {
@@ -73,6 +83,12 @@ class _SnakeScreenState extends State<SnakeScreen>
   void _reset() {
     _targets = GameLevels.nativeTargets('snake', _level);
     _stepMs = max(65, 175 - _level * 1.1);
+    _ghost = 0;
+    if (!_boostersUsed) {
+      _boostersUsed = true;
+      if (widget.boosters.contains('snake_slow')) _stepMs *= 1.3;
+      if (widget.boosters.contains('snake_ghost')) _ghost = 1;
+    }
     _wrap = _level <= 20;
     final cy = _rows ~/ 2;
     _snake = [Point(5, cy), Point(4, cy), Point(3, cy)];
@@ -161,12 +177,15 @@ class _SnakeScreenState extends State<SnakeScreen>
     if (_wrap) {
       next = Point((next.x + _cols) % _cols, (next.y + _rows) % _rows);
     } else if (next.x < 0 || next.y < 0 || next.x >= _cols || next.y >= _rows) {
-      _die();
-      return;
+      if (!_useGhost()) {
+        _die();
+        return;
+      }
+      next = Point((next.x + _cols) % _cols, (next.y + _rows) % _rows);
     }
     final grows = next == _food || next == _golden;
     final body = grows ? _snake : _snake.sublist(0, _snake.length - 1);
-    if (body.contains(next) || _walls.contains(next)) {
+    if ((body.contains(next) || _walls.contains(next)) && !_useGhost()) {
       _die();
       return;
     }
@@ -190,6 +209,14 @@ class _SnakeScreenState extends State<SnakeScreen>
       sound.playSuccess();
     }
     if (_score >= _targets[2]) _finish(true);
+  }
+
+  /// Spends the ghost booster to survive one crash.
+  bool _useGhost() {
+    if (_ghost <= 0) return false;
+    _ghost--;
+    context.read<AppProvider>().sound.playSuccess();
+    return true;
   }
 
   void _die() {
@@ -270,6 +297,12 @@ class _SnakeScreenState extends State<SnakeScreen>
                     value: 'x${max(1, min(_combo, 5))}',
                     color: const Color(0xFFFF6E40),
                   ),
+                  if (_ghost > 0)
+                    const HudStat(
+                      icon: Icons.blur_on_rounded,
+                      value: '1',
+                      color: Color(0xFFB388FF),
+                    ),
                 ],
               ),
               Expanded(

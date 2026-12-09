@@ -481,17 +481,46 @@ class AppStrings {
     }
   }
 
+  // ── Lives / chests / boosters ──
+  String get livesTitle => isSpanish ? 'Vidas' : 'Lives';
+  String get outOfLives => isSpanish ? '¡Sin vidas!' : 'Out of lives!';
+  String get livesFull => isSpanish ? 'llenas' : 'full';
+  String get livesFullLong => isSpanish
+      ? 'Tienes todas tus vidas. ¡A jugar!'
+      : 'Your lives are full. Go play!';
+  String nextLifeIn(String time) =>
+      isSpanish ? 'Próxima vida en $time' : 'Next life in $time';
+  String refillLives(int price) =>
+      isSpanish ? 'Recargar vidas · $price' : 'Refill lives · $price';
+  String get close => isSpanish ? 'Cerrar' : 'Close';
+  String get lifeCostHint => isSpanish
+      ? 'Cada intento usa 1 vida. Si superas el nivel, la recuperas.'
+      : 'Each attempt uses 1 life. Clear the level to get it back.';
+  String get boosters => isSpanish ? 'Potenciadores' : 'Boosters';
+  String get chestTitle => isSpanish ? 'Cofres de estrellas' : 'Star chests';
+  String chapterStarsProgress(int stars, int total) => '$stars/$total ★';
+  String get claim => isSpanish ? 'Abrir' : 'Open';
+  String get claimed => isSpanish ? 'Abierto' : 'Opened';
+  String starsNeeded(int n) => isSpanish ? '$n ★' : '$n ★';
+  String coinsReward(int n) => '+$n';
+  String get chestOpened => isSpanish ? '¡Cofre abierto!' : 'Chest opened!';
+  String get awesome => isSpanish ? '¡Genial!' : 'Awesome!';
+  String boughtBooster(String name) =>
+      isSpanish ? '$name comprado' : '$name purchased';
+
   // ── Level path ──
   String levelNumber(int n) => isSpanish ? 'Nivel $n' : 'Level $n';
   String get levelPath => isSpanish ? 'Camino de niveles' : 'Level path';
   String get freePlay => isSpanish ? 'Juego libre' : 'Free play';
   String get playLevel => isSpanish ? '¡Jugar!' : 'Play!';
   String get goNextLevel => isSpanish ? 'Siguiente nivel' : 'Next level';
-  String get levelLocked =>
-      isSpanish ? 'Supera el nivel anterior para desbloquearlo' : 'Beat the previous level to unlock it';
+  String get levelLocked => isSpanish
+      ? 'Supera el nivel anterior para desbloquearlo'
+      : 'Beat the previous level to unlock it';
   String get levelFailed => isSpanish ? 'Nivel no superado' : 'Level failed';
   String get levelCleared => isSpanish ? '¡Nivel superado!' : 'Level cleared!';
-  String get newRecordStars => isSpanish ? '¡Nuevo récord de estrellas!' : 'New star record!';
+  String get newRecordStars =>
+      isSpanish ? '¡Nuevo récord de estrellas!' : 'New star record!';
   String get bossLevel => isSpanish ? 'Nivel jefe' : 'Boss level';
   String chapterLabel(int n) => isSpanish ? 'Capítulo $n' : 'Chapter $n';
   String starsGoal(int two, int three) => isSpanish
@@ -502,12 +531,15 @@ class AppStrings {
   String get featured => isSpanish ? 'Destacados' : 'Featured';
   String get allGames => isSpanish ? 'Todos los juegos' : 'All games';
   String get continueLabel => isSpanish ? 'Continuar' : 'Continue';
-  String get winToPass => isSpanish ? 'Gana para superar el nivel' : 'Win to clear the level';
+  String get winToPass =>
+      isSpanish ? 'Gana para superar el nivel' : 'Win to clear the level';
   String targetPoints(int n) => isSpanish ? 'Meta: $n pts' : 'Goal: $n pts';
   String get movesLabel => isSpanish ? 'Movimientos' : 'Moves';
   String get tapToStart => isSpanish ? 'Toca para empezar' : 'Tap to start';
-  String get tapToDrop => isSpanish ? 'Toca para soltar el bloque' : 'Tap to drop the block';
-  String get swipeToMove => isSpanish ? 'Desliza para moverte' : 'Swipe to move';
+  String get tapToDrop =>
+      isSpanish ? 'Toca para soltar el bloque' : 'Tap to drop the block';
+  String get swipeToMove =>
+      isSpanish ? 'Desliza para moverte' : 'Swipe to move';
   String get dragToFly => isSpanish ? 'Arrastra para pilotar' : 'Drag to fly';
   String get perfect => isSpanish ? '¡PERFECTO!' : 'PERFECT!';
   String get shuffle => isSpanish ? 'Mezclando…' : 'Shuffling…';

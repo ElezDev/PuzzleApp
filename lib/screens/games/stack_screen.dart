@@ -13,10 +13,18 @@ import '../../widgets/premium.dart';
 /// Timing arcade: a block slides back and forth, tap to drop it on the
 /// tower. Whatever overhangs is sliced off; perfect drops build combos.
 class StackScreen extends StatefulWidget {
-  const StackScreen({super.key, this.initialDifficulty, this.levelNumber});
+  const StackScreen({
+    super.key,
+    this.initialDifficulty,
+    this.levelNumber,
+    this.boosters = const {},
+  });
 
   final String? initialDifficulty;
   final int? levelNumber;
+
+  /// Boosters bought for this run; they only apply to the first attempt.
+  final Set<String> boosters;
 
   @override
   State<StackScreen> createState() => _StackScreenState();
@@ -64,6 +72,8 @@ class _StackScreenState extends State<StackScreen>
   bool _running = false;
   bool _over = false;
   double _perfectFlash = 0;
+  bool _boostersUsed = false;
+  int _autoPerfect = 0;
 
   @override
   void initState() {
@@ -85,6 +95,14 @@ class _StackScreenState extends State<StackScreen>
     _targets = GameLevels.nativeTargets('stack', _level);
     _speed = min(560, 170 + _level * 3.6);
     _baseWidth = _world.width * (_level > 60 ? 0.5 : 0.6);
+    _autoPerfect = 0;
+    if (!_boostersUsed) {
+      _boostersUsed = true;
+      if (widget.boosters.contains('stack_wide')) {
+        _baseWidth = min(_world.width * 0.85, _baseWidth * 1.3);
+      }
+      if (widget.boosters.contains('stack_auto')) _autoPerfect = 3;
+    }
     _tower
       ..clear()
       ..add(_Block((_world.width - _baseWidth) / 2, _baseWidth, 0));
@@ -151,6 +169,10 @@ class _StackScreenState extends State<StackScreen>
     final top = _tower.last;
     final sound = context.read<AppProvider>().sound;
 
+    if (_autoPerfect > 0) {
+      _autoPerfect--;
+      m.x = top.x;
+    }
     final diff = m.x - top.x;
     if (diff.abs() <= _perfectTolerance) {
       // Perfect: snap and maybe grow back a little.
@@ -282,6 +304,12 @@ class _StackScreenState extends State<StackScreen>
                         value: '$height',
                         color: Colors.white,
                       ),
+                      if (_autoPerfect > 0)
+                        HudStat(
+                          icon: Icons.auto_fix_high_rounded,
+                          value: '$_autoPerfect',
+                          color: const Color(0xFF69F0AE),
+                        ),
                       HudStat(
                         icon: Icons.flag_rounded,
                         value: '${_targets[0]}',
