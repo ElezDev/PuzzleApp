@@ -1,10 +1,18 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import '../core/database_helper.dart';
 import '../core/sound_manager.dart';
 import '../models/shop_item.dart';
 import '../models/app_background.dart';
 import '../models/game_info.dart';
+import '../models/game_levels.dart';
 import '../models/game_record.dart';
+import '../models/leaderboard_entry.dart';
+import '../models/medal.dart';
+import '../services/cloud_sync.dart';
 
 class AppProvider extends ChangeNotifier {
   static const String globalBackgroundSlot = 'global';
@@ -13,7 +21,9 @@ class AppProvider extends ChangeNotifier {
       GlobalKey<ScaffoldMessengerState>();
 
   final DatabaseHelper _db = DatabaseHelper();
+  final CloudSync _sync = CloudSync(DatabaseHelper());
   final SoundManager _sound = SoundManager();
+  final Random _ids = Random();
 
   bool _isDarkMode = false;
   bool _soundEnabled = true;
@@ -25,14 +35,24 @@ class AppProvider extends ChangeNotifier {
   String _equippedAvatar = ShopItem.defaultAvatar.id;
   final Map<String, String> _backgrounds = {};
   Map<String, GameRecord> _records = {};
+  int _dailyCompleted = 0;
+  String? _dailyGameId;
+  String? _dailyDate;
   bool _isLoaded = false;
+
+  /// Stars earned per level, per game: {gameId: [stars for level 1, 2, ...]}.
+  final Map<String, List<int>> _levelStars = {};
+  LevelSpec? _activeLevel;
+  LevelOutcome? _lastLevelOutcome;
+  LevelSpec? _pendingNextLevel;
 
   bool get isDarkMode => _isDarkMode;
   bool get soundEnabled => _soundEnabled;
   bool get musicEnabled => _musicEnabled;
   bool get hapticEnabled => _hapticEnabled;
   String get languageCode => _languageCode;
-  Locale? get locale => _languageCode == 'system' ? null : Locale(_languageCode);
+  Locale? get locale =>
+      _languageCode == 'system' ? null : Locale(_languageCode);
   Map<String, dynamic> get profile => _profile;
   bool get isLoaded => _isLoaded;
   DatabaseHelper get db => _db;
@@ -47,16 +67,131 @@ class AppProvider extends ChangeNotifier {
   int get currentStreak => (_profile['current_streak'] as int?) ?? 0;
   int get bestStreak => (_profile['best_streak'] as int?) ?? 0;
   String get username => (_profile['username'] as String?) ?? 'Jugador';
+  bool get cloudEnabled => _sync.isReady;
+  bool get isSignedIn => _sync.isSignedIn;
+  String? get accountEmail => _sync.email;
+  String? get userId => _sync.userId;
+
+  MedalProgress get medalProgress => MedalProgress(
+    wins: gamesWon,
+    bestStreak: bestStreak,
+    level: level,
+    dailyCompleted: _dailyCompleted,
+    distinctWins: _records.values.where((record) => record.wins > 0).length,
+  );
+
+  int medalCount(MedalMetal metal) => MedalCatalog.earned(
+    medalProgress,
+  ).where((medal) => medal.metal == metal).length;
 
   GameRecord? recordFor(String gameId) => _records[gameId];
+
+  // ── Level path ──
+
+  LevelSpec? get activeLevel => _activeLevel;
+  LevelOutcome? get lastLevelOutcome => _lastLevelOutcome;
+
+  List<int> _starsList(String gameId) =>
+      _levelStars.putIfAbsent(gameId, () => <int>[]);
+
+  /// Stars earned on [level] (0 when never passed).
+  int starsFor(String gameId, int level) {
+    final list = _levelStars[gameId];
+    if (list == null || level < 1 || level > list.length) return 0;
+    return list[level - 1];
+  }
+
+  /// Highest level the player may enter (first not-yet-passed level).
+  int unlockedLevel(String gameId) {
+    final list = _levelStars[gameId] ?? const <int>[];
+    var passed = 0;
+    while (passed < list.length && list[passed] > 0) {
+      passed++;
+    }
+    return min(passed + 1, GameLevels.levelsPerGame);
+  }
+
+  int levelsCompleted(String gameId) =>
+      (_levelStars[gameId] ?? const <int>[]).where((s) => s > 0).length;
+
+  int totalStars(String gameId) =>
+      (_levelStars[gameId] ?? const <int>[]).fold(0, (a, b) => a + b);
+
+  int get allStars =>
+      _levelStars.values.fold(0, (sum, l) => sum + l.fold(0, (a, b) => a + b));
+
+  /// Marks [level] as the one being played so the next [recordGame] for that
+  /// game (at the level's difficulty) is scored against the level.
+  void startLevel(LevelSpec level) {
+    _activeLevel = level;
+    _lastLevelOutcome = null;
+  }
+
+  void endLevelSession() {
+    _activeLevel = null;
+  }
+
+  /// Asks the level map to open [level] once the game screen closes.
+  void requestNextLevel() {
+    final outcome = _lastLevelOutcome;
+    if (outcome == null || !outcome.passed) return;
+    final next = outcome.level.number + 1;
+    if (next > GameLevels.levelsPerGame) return;
+    _pendingNextLevel = LevelSpec(outcome.level.gameId, next);
+  }
+
+  LevelSpec? consumeNextLevelRequest() {
+    final next = _pendingNextLevel;
+    _pendingNextLevel = null;
+    return next;
+  }
+
+  void _applyLevelResult(String gameType, String difficulty, int score, bool won) {
+    final level = _activeLevel;
+    if (level == null || level.gameId != gameType) return;
+    // Native games scale with the level number, not the difficulty tier.
+    if (!GameLevels.nativeLevelGames.contains(gameType) &&
+        level.difficulty != difficulty) {
+      return; // player switched difficulty mid-level: free play
+    }
+    final stars = GameLevels.starsFor(level, won, score);
+    final list = _starsList(gameType);
+    while (list.length < level.number) {
+      list.add(0);
+    }
+    final previous = list[level.number - 1];
+    final wasUnlocked = unlockedLevel(gameType);
+    if (stars > previous) list[level.number - 1] = stars;
+    _lastLevelOutcome = LevelOutcome(
+      level: level,
+      stars: stars,
+      passed: stars > 0,
+      newBest: stars > previous,
+      unlockedNext: unlockedLevel(gameType) > wasUnlocked,
+    );
+    if (stars > previous) {
+      unawaited(_db.setSetting('level_stars', jsonEncode(_levelStars)));
+    }
+  }
+
+  Future<void> _loadLevelStars() async {
+    _levelStars.clear();
+    final raw = await _db.getSetting('level_stars');
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      decoded.forEach((key, value) {
+        _levelStars[key] = (value as List).map((e) => (e as num).toInt()).toList();
+      });
+    } catch (_) {}
+  }
 
   ShopItem get equippedAvatar => ShopItem.byId(_equippedAvatar);
 
   /// The background used across the whole app (fallback for every screen).
   AppBackground get globalBackground => AppBackground.byId(
-        _backgrounds[globalBackgroundSlot] ??
-            AppBackground.defaultBackground.id,
-      );
+    _backgrounds[globalBackgroundSlot] ?? AppBackground.defaultBackground.id,
+  );
 
   /// The background equipped specifically for [slot], or null when the slot
   /// should fall back to the global background.
@@ -126,10 +261,10 @@ class AppProvider extends ChangeNotifier {
     final legacyBg = await _db.getSetting('equipped_background');
     _backgrounds[globalBackgroundSlot] =
         (globalBg != null && globalBg.isNotEmpty)
-            ? globalBg
-            : ((legacyBg != null && legacyBg.isNotEmpty)
-                ? legacyBg
-                : AppBackground.defaultBackground.id);
+        ? globalBg
+        : ((legacyBg != null && legacyBg.isNotEmpty)
+              ? legacyBg
+              : AppBackground.defaultBackground.id);
     for (final game in GameInfo.allGames) {
       final value = await _db.getSetting('equipped_background_${game.id}');
       if (value != null && value.isNotEmpty) {
@@ -138,10 +273,89 @@ class AppProvider extends ChangeNotifier {
     }
 
     _records = await _db.getGameRecords();
+    _dailyCompleted = await _db.getCompletedChallengesCount();
+    await _loadLevelStars();
+
+    if (_sync.isReady && _sync.isSignedIn) {
+      final syncing = _sync.syncIfSignedIn();
+      try {
+        await syncing.timeout(const Duration(seconds: 12));
+      } on TimeoutException {
+        unawaited(
+          syncing.whenComplete(() async {
+            try {
+              await _reloadProgress();
+              notifyListeners();
+            } catch (_) {}
+          }),
+        );
+      } catch (_) {}
+      try {
+        await _reloadProgress();
+      } catch (_) {}
+    }
 
     _isLoaded = true;
     notifyListeners();
   }
+
+  Future<void> _reloadProgress() async {
+    _profile = await _db.getProfile();
+    _purchases = await _db.getPurchases();
+    _records = await _db.getGameRecords();
+    _dailyCompleted = await _db.getCompletedChallengesCount();
+    final avatar = await _db.getSetting('equipped_avatar');
+    _equippedAvatar = (avatar == null || avatar.isEmpty)
+        ? ShopItem.defaultAvatar.id
+        : avatar;
+  }
+
+  void beginDailyChallenge({required String gameId, required String date}) {
+    _dailyGameId = gameId;
+    _dailyDate = date;
+  }
+
+  void endDailyChallenge() {
+    _dailyGameId = null;
+    _dailyDate = null;
+  }
+
+  Future<AuthOutcome> signUp({
+    required String email,
+    required String password,
+    required String username,
+  }) async {
+    final outcome = await _sync.signUp(
+      email: email,
+      password: password,
+      username: username,
+    );
+    if (outcome == AuthOutcome.signedIn) await _reloadProgress();
+    notifyListeners();
+    return outcome;
+  }
+
+  Future<void> signIn({required String email, required String password}) async {
+    await _sync.signIn(email: email, password: password);
+    await _reloadProgress();
+    notifyListeners();
+  }
+
+  Future<void> signOut() async {
+    await _sync.signOut();
+    notifyListeners();
+  }
+
+  Future<void> refreshCloud() async {
+    if (!_sync.isSignedIn) return;
+    try {
+      await _sync.flush();
+    } catch (_) {}
+    await _reloadProgress();
+    notifyListeners();
+  }
+
+  Future<List<LeaderboardEntry>> loadLeaderboard() => _sync.leaderboard();
 
   Future<void> toggleDarkMode() async {
     _isDarkMode = !_isDarkMode;
@@ -184,7 +398,22 @@ class AppProvider extends ChangeNotifier {
     int? timeSeconds,
     required bool won,
   }) async {
+    _applyLevelResult(gameType, difficulty, score, won);
+    if (_lastLevelOutcome != null) notifyListeners();
     final previousLevel = level;
+    final dailyDate = (won && gameType == _dailyGameId) ? _dailyDate : null;
+    if (dailyDate != null) {
+      final existing = await _db.getDailyChallenge(dailyDate);
+      final already = existing != null && existing['completed'] == 1;
+      if (!already) {
+        await _db.saveDailyChallenge(
+          date: dailyDate,
+          gameType: gameType,
+          difficulty: difficulty,
+        );
+        await _db.completeDailyChallenge(dailyDate, score);
+      }
+    }
     await _db.recordGame(
       gameType: gameType,
       difficulty: difficulty,
@@ -192,10 +421,25 @@ class AppProvider extends ChangeNotifier {
       timeSeconds: timeSeconds,
       won: won,
     );
-    _profile = await _db.getProfile();
-    _records = await _db.getGameRecords();
+    if (await _shouldQueue()) {
+      await _db.enqueueSync(
+        'game',
+        jsonEncode({
+          'client_id': _newClientId(),
+          'game_type': gameType,
+          'difficulty': difficulty,
+          'score': score,
+          'time_seconds': timeSeconds,
+          'won': won,
+          'played_at': DateTime.now().toIso8601String(),
+          'daily_date': dailyDate,
+        }),
+      );
+    }
+    await _reloadProgress();
     if (level > previousLevel) _showLevelUpBanner(level, previousLevel);
     notifyListeners();
+    _scheduleFlush();
   }
 
   void _showLevelUpBanner(int newLevel, int previousLevel) {
@@ -223,8 +467,12 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> updateUsername(String name) async {
     await _db.updateProfile({'username': name});
+    if (await _shouldQueue()) {
+      await _db.enqueueSync('username', jsonEncode({'username': name}));
+    }
     _profile = await _db.getProfile();
     notifyListeners();
+    _scheduleFlush();
   }
 
   Future<bool> purchase(String itemId, int price) async {
@@ -232,9 +480,12 @@ class AppProvider extends ChangeNotifier {
     final success = await _db.spendCoins(price);
     if (!success) return false;
     await _db.recordPurchase(itemId);
-    _profile = await _db.getProfile();
-    _purchases = await _db.getPurchases();
+    if (await _shouldQueue()) {
+      await _db.enqueueSync('purchase', jsonEncode({'item_id': itemId}));
+    }
+    await _reloadProgress();
     notifyListeners();
+    _scheduleFlush();
     return true;
   }
 
@@ -247,7 +498,11 @@ class AppProvider extends ChangeNotifier {
     if (!isPurchased(itemId)) return;
     _equippedAvatar = itemId;
     await _db.setSetting('equipped_avatar', itemId);
+    if (await _shouldQueue()) {
+      await _db.enqueueSync('avatar', jsonEncode({'item_id': itemId}));
+    }
     notifyListeners();
+    _scheduleFlush();
   }
 
   /// Equips [itemId] to [slot]. Pass null to clear the override on a game
@@ -263,5 +518,29 @@ class AppProvider extends ChangeNotifier {
     _backgrounds[slot] = itemId;
     await _db.setSetting('equipped_background_$slot', itemId);
     notifyListeners();
+  }
+
+  Future<bool> _shouldQueue() async {
+    if (!_sync.isReady) return false;
+    if (_sync.isSignedIn) return true;
+    final linked = await _db.getSetting('cloud_user_id');
+    return linked != null && linked.isNotEmpty;
+  }
+
+  void _scheduleFlush() {
+    if (!_sync.isSignedIn) return;
+    unawaited(() async {
+      try {
+        await _sync.flush();
+        await _reloadProgress();
+        notifyListeners();
+      } catch (_) {}
+    }());
+  }
+
+  String _newClientId() {
+    final rand = _ids.nextInt(0x7fffffff).toRadixString(16);
+    final time = DateTime.now().microsecondsSinceEpoch.toRadixString(16);
+    return '$time-$rand';
   }
 }

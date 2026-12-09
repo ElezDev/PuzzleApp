@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:confetti/confetti.dart';
+import 'package:provider/provider.dart';
+
 import '../core/app_theme.dart';
 import '../l10n/app_strings.dart';
+import '../models/game_levels.dart';
+import '../providers/app_provider.dart';
+import 'premium.dart';
 
 class GameResultDialog extends StatefulWidget {
   final bool won;
@@ -27,146 +31,344 @@ class GameResultDialog extends StatefulWidget {
 
 class _GameResultDialogState extends State<GameResultDialog>
     with SingleTickerProviderStateMixin {
-  late final ConfettiController _confettiController;
-  late final AnimationController _animController;
-  late final Animation<double> _scaleAnim;
+  late final AnimationController _anim;
+  late final Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
-    _animController = AnimationController(
+    _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 650),
     );
-    _scaleAnim = CurvedAnimation(parent: _animController, curve: Curves.elasticOut);
-    _animController.forward();
-    if (widget.won) _confettiController.play();
+    _scale = CurvedAnimation(parent: _anim, curve: Curves.elasticOut);
+    _anim.forward();
   }
 
   @override
   void dispose() {
-    _confettiController.dispose();
-    _animController.dispose();
+    _anim.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final strings = AppStrings.of(context);
+    final provider = context.watch<AppProvider>();
+    final active = provider.activeLevel;
+    final outcome = provider.lastLevelOutcome;
+    final LevelOutcome? levelOutcome =
+        (active != null &&
+            outcome != null &&
+            outcome.level.number == active.number &&
+            outcome.level.gameId == active.gameId)
+        ? outcome
+        : null;
+    final inLevel = levelOutcome != null;
+    final success = inLevel ? levelOutcome.passed : widget.won;
+    final hasNext =
+        inLevel &&
+        levelOutcome.passed &&
+        levelOutcome.level.number < GameLevels.levelsPerGame;
+
+    final colors = success
+        ? const [Color(0xFF7C4DFF), Color(0xFFFF4081)]
+        : const [Color(0xFF37474F), Color(0xFF546E7A)];
+
     return Stack(
-      alignment: Alignment.topCenter,
+      alignment: Alignment.center,
       children: [
+        if (success)
+          const Positioned.fill(
+            child: LottieFx('confetti', repeat: false, fit: BoxFit.cover),
+          ),
         Dialog(
-          backgroundColor: theme.cardColor,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
           child: ScaleTransition(
-            scale: _scaleAnim,
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: (widget.won ? AppTheme.success : AppTheme.error)
-                          .withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      widget.won ? Icons.emoji_events_rounded : Icons.refresh_rounded,
-                      size: 36,
-                      color: widget.won ? AppTheme.success : AppTheme.error,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    widget.won ? strings.congratulations : strings.keepTrying,
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.won
-                        ? strings.completedGame(widget.gameTitle)
-                        : strings.dontGiveUp,
-                    style: theme.textTheme.bodyMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _StatChip(
-                        label: strings.points,
-                        value: '${widget.score}',
-                        icon: Icons.star_rounded,
-                        color: AppTheme.warning,
-                      ),
-                      if (widget.timeText != null) ...[
-                        const SizedBox(width: 16),
-                        _StatChip(
-                          label: strings.time,
-                          value: widget.timeText!,
-                          icon: Icons.timer_rounded,
-                          color: AppTheme.primaryLight,
-                        ),
+            scale: _scale,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(top: 56),
+                  padding: const EdgeInsets.fromLTRB(22, 70, 22, 22),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Theme.of(context).cardColor,
+                        Theme.of(context).cardColor.withValues(alpha: 0.96),
                       ],
+                    ),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: colors.first.withValues(alpha: 0.5),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: colors.first.withValues(alpha: 0.45),
+                        blurRadius: 40,
+                        offset: const Offset(0, 16),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: widget.onGoHome,
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            side: BorderSide(color: theme.colorScheme.primary),
+                      if (inLevel)
+                        Text(
+                          strings
+                              .levelNumber(levelOutcome.level.number)
+                              .toUpperCase(),
+                          style: TextStyle(
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                            color: colors.first,
                           ),
-                          child: Text(strings.home),
                         ),
+                      const SizedBox(height: 4),
+                      Text(
+                        inLevel
+                            ? (success
+                                  ? strings.levelCleared
+                                  : strings.levelFailed)
+                            : (success
+                                  ? strings.congratulations
+                                  : strings.keepTrying),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: widget.onPlayAgain,
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                      const SizedBox(height: 6),
+                      Text(
+                        success
+                            ? strings.completedGame(widget.gameTitle)
+                            : strings.dontGiveUp,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      if (inLevel) ...[
+                        const SizedBox(height: 16),
+                        _AnimatedStars(stars: levelOutcome.stars),
+                        if (levelOutcome.newBest && levelOutcome.stars > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              strings.newRecordStars,
+                              style: const TextStyle(
+                                color: Color(0xFFFFA000),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
-                          child: Text(strings.play),
+                      ],
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _StatChip(
+                            label: strings.points,
+                            value: '${widget.score}',
+                            icon: Icons.star_rounded,
+                            color: AppTheme.warning,
+                          ),
+                          if (widget.timeText != null) ...[
+                            const SizedBox(width: 12),
+                            _StatChip(
+                              label: strings.time,
+                              value: widget.timeText!,
+                              icon: Icons.timer_rounded,
+                              color: AppTheme.primaryLight,
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      if (hasNext) ...[
+                        SizedBox(
+                          width: double.infinity,
+                          child: GlowButton(
+                            label: strings.goNextLevel,
+                            icon: Icons.play_arrow_rounded,
+                            colors: colors,
+                            onTap: () {
+                              context.read<AppProvider>().requestNextLevel();
+                              widget.onGoHome();
+                            },
+                          ),
                         ),
+                        const SizedBox(height: 12),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _SoftButton(
+                              icon: inLevel
+                                  ? Icons.map_rounded
+                                  : Icons.home_rounded,
+                              label: inLevel ? strings.levelPath : strings.home,
+                              onTap: widget.onGoHome,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: hasNext
+                                ? _SoftButton(
+                                    icon: Icons.replay_rounded,
+                                    label: strings.retry,
+                                    onTap: widget.onPlayAgain,
+                                  )
+                                : GlowButton(
+                                    label: inLevel
+                                        ? strings.retry
+                                        : strings.play,
+                                    icon: Icons.replay_rounded,
+                                    colors: colors,
+                                    fontSize: 15,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 14,
+                                    ),
+                                    onTap: widget.onPlayAgain,
+                                  ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                // Hero badge overlapping the top edge.
+                SizedBox(
+                  width: 120,
+                  height: 120,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(colors: colors),
+                          border: Border.all(color: Colors.white, width: 4),
+                          boxShadow: [
+                            BoxShadow(
+                              color: colors.first.withValues(alpha: 0.6),
+                              blurRadius: 24,
+                            ),
+                          ],
+                        ),
+                        child: success
+                            ? const Padding(
+                                padding: EdgeInsets.all(6),
+                                child: LottieFx('trophy', repeat: false),
+                              )
+                            : const Icon(
+                                Icons.replay_rounded,
+                                color: Colors.white,
+                                size: 44,
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        ConfettiWidget(
-          confettiController: _confettiController,
-          blastDirectionality: BlastDirectionality.explosive,
-          particleDrag: 0.05,
-          emissionFrequency: 0.05,
-          numberOfParticles: 20,
-          gravity: 0.1,
-          colors: const [
-            AppTheme.primaryLight,
-            AppTheme.accent,
-            AppTheme.success,
-            AppTheme.warning,
+      ],
+    );
+  }
+}
+
+class _AnimatedStars extends StatelessWidget {
+  final int stars;
+
+  const _AnimatedStars({required this.stars});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: List.generate(3, (i) {
+        final earned = i < stars;
+        final size = i == 1 ? 74.0 : 58.0;
+        return Padding(
+          padding: EdgeInsets.only(bottom: i == 1 ? 12 : 0),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: earned
+                ? FutureBuilder<void>(
+                    future: Future.delayed(
+                      Duration(milliseconds: 250 + i * 320),
+                    ),
+                    builder: (context, snap) =>
+                        snap.connectionState == ConnectionState.done
+                        ? const LottieFx('star_pop', repeat: false)
+                        : Icon(
+                            Icons.star_rounded,
+                            size: size * 0.8,
+                            color: Colors.grey.withValues(alpha: 0.3),
+                          ),
+                  )
+                : Icon(
+                    Icons.star_rounded,
+                    size: size * 0.8,
+                    color: Colors.grey.withValues(alpha: 0.3),
+                  ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _SoftButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _SoftButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(40),
+          border: Border.all(color: color.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: color, fontWeight: FontWeight.w700),
+              ),
+            ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -187,10 +389,11 @@ class _StatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -199,8 +402,8 @@ class _StatChip extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              fontSize: 17,
               color: color,
             ),
           ),
@@ -208,7 +411,7 @@ class _StatChip extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 11,
-              color: color.withValues(alpha: 0.7),
+              color: color.withValues(alpha: 0.75),
             ),
           ),
         ],

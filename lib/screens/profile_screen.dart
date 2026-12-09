@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/medal.dart';
 import '../providers/app_provider.dart';
 import '../core/app_theme.dart';
 import '../l10n/app_strings.dart';
+import 'auth_screen.dart';
+import 'medals_screen.dart';
 import 'shop_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -40,11 +43,7 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
               child: Center(
-                child: Icon(
-                  avatar.icon,
-                  color: Colors.white,
-                  size: 44,
-                ),
+                child: Icon(avatar.icon, color: Colors.white, size: 44),
               ),
             ),
             const SizedBox(height: 14),
@@ -53,13 +52,13 @@ class ProfileScreen extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    provider.username,
-                    style: theme.textTheme.headlineSmall,
-                  ),
+                  Text(provider.username, style: theme.textTheme.headlineSmall),
                   const SizedBox(width: 6),
-                  Icon(Icons.edit_rounded,
-                      size: 18, color: theme.colorScheme.primary),
+                  Icon(
+                    Icons.edit_rounded,
+                    size: 18,
+                    color: theme.colorScheme.primary,
+                  ),
                 ],
               ),
             ),
@@ -68,6 +67,23 @@ class ProfileScreen extends StatelessWidget {
               '${strings.profileLevelLabel} ${provider.level}',
               style: theme.textTheme.bodyMedium,
             ),
+            if (provider.cloudEnabled && provider.isSignedIn) ...[
+              const SizedBox(height: 2),
+              Text(
+                provider.accountEmail ?? '',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+            if (provider.cloudEnabled && !provider.isSignedIn) ...[
+              const SizedBox(height: 10),
+              TextButton.icon(
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AuthScreen())),
+                icon: const Icon(Icons.cloud_upload_rounded, size: 18),
+                label: Text(strings.saveProgressTitle),
+              ),
+            ],
 
             const SizedBox(height: 24),
 
@@ -171,11 +187,20 @@ class ProfileScreen extends StatelessWidget {
               color: AppTheme.primaryLight,
             ),
             const SizedBox(height: 12),
+            _MedalsEntry(
+              gold: provider.medalCount(MedalMetal.gold),
+              silver: provider.medalCount(MedalMetal.silver),
+              bronze: provider.medalCount(MedalMetal.bronze),
+              onOpen: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const MedalsScreen())),
+            ),
+            const SizedBox(height: 12),
             _CoinsCard(
               coins: provider.coins,
-              onOpenShop: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ShopScreen()),
-              ),
+              onOpenShop: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const ShopScreen())),
             ),
           ],
         ),
@@ -197,9 +222,7 @@ class ProfileScreen extends StatelessWidget {
           maxLength: 20,
           decoration: InputDecoration(
             hintText: strings.yourName,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         actions: [
@@ -286,6 +309,77 @@ class _StatCard extends StatelessWidget {
   }
 }
 
+class _MedalsEntry extends StatelessWidget {
+  final int gold;
+  final int silver;
+  final int bronze;
+  final VoidCallback onOpen;
+
+  const _MedalsEntry({
+    required this.gold,
+    required this.silver,
+    required this.bronze,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = AppStrings.of(context);
+    return Material(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onOpen,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0A100).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Color(0xFFE0A100),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.medals,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        color: theme.textTheme.headlineSmall?.color,
+                      ),
+                    ),
+                    Text(
+                      '${strings.gold} $gold · ${strings.silver} $silver · ${strings.bronze} $bronze',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: theme.colorScheme.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CoinsCard extends StatelessWidget {
   final int coins;
   final VoidCallback onOpenShop;
@@ -311,8 +405,11 @@ class _CoinsCard extends StatelessWidget {
               color: AppTheme.warning.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.monetization_on_rounded,
-                color: AppTheme.warning, size: 22),
+            child: const Icon(
+              Icons.monetization_on_rounded,
+              color: AppTheme.warning,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

@@ -11,6 +11,9 @@ class GameInfo {
   final bool supportsMultiplayer;
   final int requiredLevel;
 
+  /// Highlighted in the home carousel as a premium arcade title.
+  final bool featured;
+
   const GameInfo({
     required this.id,
     required this.name,
@@ -21,12 +24,60 @@ class GameInfo {
     required this.category,
     this.supportsMultiplayer = false,
     this.requiredLevel = 1,
+    this.featured = false,
   });
+
+  static GameInfo byId(String id) =>
+      allGames.firstWhere((g) => g.id == id, orElse: () => allGames.first);
 
   /// Games unlock one at a time: [requiredLevel] equals the player level
   /// needed to play it. Triqui is available from the start (level 1) and the
   /// "top" games sit at the highest levels to reward progression.
   static const List<GameInfo> allGames = [
+    GameInfo(
+      id: 'gems',
+      name: 'Joyas Neón',
+      description: 'Combina 3 o más gemas y desata combos',
+      icon: Icons.diamond_rounded,
+      color: Color(0xFFE040FB),
+      gradientEnd: Color(0xFF7C4DFF),
+      category: 'Arcade Pro',
+      requiredLevel: 1,
+      featured: true,
+    ),
+    GameInfo(
+      id: 'space',
+      name: 'Galaxia',
+      description: 'Pilota tu nave y destruye oleadas enemigas',
+      icon: Icons.rocket_launch_rounded,
+      color: Color(0xFF00B0FF),
+      gradientEnd: Color(0xFF304FFE),
+      category: 'Arcade Pro',
+      requiredLevel: 1,
+      featured: true,
+    ),
+    GameInfo(
+      id: 'snake',
+      name: 'Serpiente Neón',
+      description: 'Come, crece y esquiva los muros',
+      icon: Icons.timeline_rounded,
+      color: Color(0xFF00E676),
+      gradientEnd: Color(0xFF00897B),
+      category: 'Arcade Pro',
+      requiredLevel: 2,
+      featured: true,
+    ),
+    GameInfo(
+      id: 'stack',
+      name: 'Torre',
+      description: 'Apila bloques perfectos hasta el cielo',
+      icon: Icons.layers_rounded,
+      color: Color(0xFFFF9100),
+      gradientEnd: Color(0xFFFF3D00),
+      category: 'Arcade Pro',
+      requiredLevel: 3,
+      featured: true,
+    ),
     GameInfo(
       id: 'tic_tac_toe',
       name: 'Triqui',

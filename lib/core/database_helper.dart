@@ -21,7 +21,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -36,6 +36,16 @@ class DatabaseHelper {
         CREATE TABLE purchases (
           item_id TEXT PRIMARY KEY,
           purchased_at TEXT NOT NULL
+        )
+      ''');
+    }
+    if (oldVersion < 3) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS pending_sync (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          kind TEXT NOT NULL,
+          payload TEXT NOT NULL,
+          created_at TEXT NOT NULL
         )
       ''');
     }
@@ -93,6 +103,15 @@ class DatabaseHelper {
       CREATE TABLE purchases (
         item_id TEXT PRIMARY KEY,
         purchased_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE pending_sync (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created_at TEXT NOT NULL
       )
     ''');
 
@@ -168,14 +187,10 @@ class DatabaseHelper {
 
   Future<void> recordPurchase(String itemId) async {
     final db = await database;
-    await db.insert(
-      'purchases',
-      {
-        'item_id': itemId,
-        'purchased_at': DateTime.now().toIso8601String(),
-      },
-      conflictAlgorithm: ConflictAlgorithm.ignore,
-    );
+    await db.insert('purchases', {
+      'item_id': itemId,
+      'purchased_at': DateTime.now().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
   Future<List<String>> getPurchases() async {
@@ -348,15 +363,11 @@ class DatabaseHelper {
     required String difficulty,
   }) async {
     final db = await database;
-    await db.insert(
-      'daily_challenge',
-      {
-        'date': date,
-        'game_type': gameType,
-        'difficulty': difficulty,
-      },
-      conflictAlgorithm: ConflictAlgorithm.ignore,
-    );
+    await db.insert('daily_challenge', {
+      'date': date,
+      'game_type': gameType,
+      'difficulty': difficulty,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
   Future<void> completeDailyChallenge(String date, int score) async {
@@ -395,10 +406,187 @@ class DatabaseHelper {
 
   Future<void> setSetting(String key, String value) async {
     final db = await database;
-    await db.insert(
-      'settings',
-      {'key': key, 'value': value},
-      conflictAlgorithm: ConflictAlgorithm.replace,
+    await db.insert('settings', {
+      'key': key,
+      'value': value,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  // ── Cloud sync ──
+
+  Future<void> enqueueSync(String kind, String payload) async {
+    final db = await database;
+    await db.insert('pending_sync', {
+      'kind': kind,
+      'payload': payload,
+      'created_at': DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<List<Map<String, Object?>>> pendingSync() async {
+    final db = await database;
+    return db.query('pending_sync', orderBy: 'id ASC');
+  }
+
+  Future<int> pendingCount() async {
+    final db = await database;
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM pending_sync',
     );
+    return _asInt(result.first['count']);
+  }
+
+  Future<void> deletePending(int id) async {
+    final db = await database;
+    await db.delete('pending_sync', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> clearPending() async {
+    final db = await database;
+    await db.delete('pending_sync');
+  }
+
+  Future<List<Map<String, Object?>>> getAllGameStats() async {
+    final db = await database;
+    return db.query('game_stats', orderBy: 'id ASC');
+  }
+
+  Future<List<Map<String, Object?>>> getCompletedDailies() async {
+    final db = await database;
+    return db.query(
+      'daily_challenge',
+      where: 'completed = 1',
+      orderBy: 'date ASC',
+    );
+  }
+
+  Future<bool> hasLocalProgress() async {
+    final profile = await getProfile();
+    if (_asInt(profile['games_played']) > 0) return true;
+    if (_asInt(profile['coins']) > 0) return true;
+    if (_asInt(profile['total_xp']) > 0) return true;
+    final name = (profile['username'] as String?) ?? '';
+    if (name.isNotEmpty && name != 'Jugador' && name != 'Player') return true;
+    if ((await getPurchases()).isNotEmpty) return true;
+    if (await getCompletedChallengesCount() > 0) return true;
+    return false;
+  }
+
+  Future<void> applyCloudSnapshot({
+    required Map<String, dynamic> profile,
+    required List<String> purchases,
+    required List<Map<String, dynamic>> records,
+    required List<Map<String, dynamic>> dailies,
+    required bool replaceHistory,
+  }) async {
+    final db = await database;
+    final now = DateTime.now().toIso8601String();
+    await db.transaction((txn) async {
+      await txn.update('user_profile', {
+        'username': (profile['username'] as String?)?.trim().isNotEmpty == true
+            ? (profile['username'] as String).trim()
+            : 'Jugador',
+        'total_xp': _asInt(profile['total_xp']),
+        'level': _asInt(profile['level']) == 0 ? 1 : _asInt(profile['level']),
+        'coins': _asInt(profile['coins']),
+        'games_played': _asInt(profile['games_played']),
+        'games_won': _asInt(profile['games_won']),
+        'current_streak': _asInt(profile['current_streak']),
+        'best_streak': _asInt(profile['best_streak']),
+        'updated_at': now,
+      });
+
+      await txn.delete('purchases');
+      for (final itemId in purchases) {
+        await txn.insert('purchases', {
+          'item_id': itemId,
+          'purchased_at': now,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+
+      final avatar =
+          (profile['equipped_avatar'] as String?) ?? 'avatar_default';
+      await txn.insert('settings', {
+        'key': 'equipped_avatar',
+        'value': avatar.isEmpty ? 'avatar_default' : avatar,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+      if (replaceHistory) {
+        await txn.delete('game_stats');
+        for (final record in records) {
+          final gameType = record['game_type'] as String? ?? '';
+          if (gameType.isEmpty) continue;
+          final best = _asInt(record['best_score']);
+          final played = _asInt(record['played']);
+          final wins = _asInt(record['wins']).clamp(0, played);
+          var placedBest = false;
+          for (var i = 0; i < wins; i++) {
+            await txn.insert('game_stats', {
+              'game_type': gameType,
+              'difficulty': 'Medio',
+              'score': placedBest ? 0 : best,
+              'won': 1,
+              'played_at': now,
+            });
+            placedBest = true;
+          }
+          for (var i = 0; i < played - wins; i++) {
+            await txn.insert('game_stats', {
+              'game_type': gameType,
+              'difficulty': 'Medio',
+              'score': placedBest ? 0 : best,
+              'won': 0,
+              'played_at': now,
+            });
+            placedBest = true;
+          }
+        }
+
+        await txn.delete('daily_challenge');
+        for (final daily in dailies) {
+          final date = daily['date']?.toString();
+          if (date == null || date.isEmpty) continue;
+          await txn.insert('daily_challenge', {
+            'date': date,
+            'game_type': daily['game_type'] ?? 'memory',
+            'difficulty': 'Medio',
+            'completed': 1,
+            'score': _asInt(daily['score']),
+            'completed_at': now,
+          });
+        }
+      } else {
+        for (final daily in dailies) {
+          final date = daily['date']?.toString();
+          if (date == null || date.isEmpty) continue;
+          final existing = await txn.query(
+            'daily_challenge',
+            where: 'date = ?',
+            whereArgs: [date],
+          );
+          if (existing.isEmpty) {
+            await txn.insert('daily_challenge', {
+              'date': date,
+              'game_type': daily['game_type'] ?? 'memory',
+              'difficulty': 'Medio',
+              'completed': 1,
+              'score': _asInt(daily['score']),
+              'completed_at': now,
+            });
+          } else {
+            await txn.update(
+              'daily_challenge',
+              {
+                'completed': 1,
+                'score': _asInt(daily['score']),
+                'completed_at': now,
+              },
+              where: 'date = ?',
+              whereArgs: [date],
+            );
+          }
+        }
+      }
+    });
   }
 }

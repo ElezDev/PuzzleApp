@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'core/app_theme.dart';
+import 'core/supabase_config.dart';
 import 'l10n/app_strings.dart';
 import 'providers/app_provider.dart';
 import 'screens/main_shell.dart';
@@ -11,15 +12,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await SupabaseConfig.initialize();
 
   final appProvider = AppProvider();
   await appProvider.initialize();
 
   runApp(
-    ChangeNotifierProvider.value(
-      value: appProvider,
-      child: const PuzlessApp(),
-    ),
+    ChangeNotifierProvider.value(value: appProvider, child: const PuzlessApp()),
   );
 }
 

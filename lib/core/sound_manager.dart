@@ -98,7 +98,7 @@ class SoundManager {
   Future<void> playMenuMusic() => _playMusic('music_menu.wav');
 
   Future<void> playGameMusic(String gameId) {
-    final arcade = {'tetris', '2048', 'breakout'};
+    final arcade = {'tetris', '2048', 'breakout', 'gems', 'space', 'snake', 'stack'};
     return _playMusic(
       arcade.contains(gameId) ? 'music_arcade.wav' : 'music_game.wav',
     );

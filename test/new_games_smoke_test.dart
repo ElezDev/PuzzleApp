@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:puzlessapp/l10n/app_strings.dart';
+import 'package:puzlessapp/models/game_info.dart';
+import 'package:puzlessapp/providers/app_provider.dart';
+import 'package:puzlessapp/screens/games/gems_screen.dart';
+import 'package:puzlessapp/screens/games/snake_screen.dart';
+import 'package:puzlessapp/screens/games/space_screen.dart';
+import 'package:puzlessapp/screens/games/stack_screen.dart';
+import 'package:puzlessapp/screens/home_screen.dart';
+import 'package:puzlessapp/screens/level_map_screen.dart';
+
+class _FakeAppProvider extends AppProvider {
+  @override
+  Future<void> recordGame({
+    required String gameType,
+    required String difficulty,
+    required int score,
+    int? timeSeconds,
+    required bool won,
+  }) async {}
+}
+
+Widget _wrap(Widget child) => ChangeNotifierProvider<AppProvider>.value(
+  value: _FakeAppProvider(),
+  child: MaterialApp(
+    locale: const Locale('es'),
+    supportedLocales: AppStrings.supportedLocales,
+    localizationsDelegates: AppStrings.localizationsDelegates,
+    home: child,
+  ),
+);
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+void main() {
+  setUp(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+  });
+
+  testWidgets('Gems renders and accepts a swipe', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(const GemsScreen(levelNumber: 1)));
+    await _settle(tester);
+    await tester.drag(find.byType(GestureDetector).last, const Offset(60, 0));
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Snake renders and moves', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(const SnakeScreen(levelNumber: 30)));
+    await _settle(tester);
+    await tester.drag(find.byType(GestureDetector).last, const Offset(0, -80));
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Space renders and flies', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(const SpaceScreen(levelNumber: 20)));
+    await _settle(tester);
+    await tester.drag(find.byType(GestureDetector).last, const Offset(50, -50));
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Stack renders and drops blocks', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(const StackScreen(levelNumber: 1)));
+    await _settle(tester);
+    for (var i = 0; i < 4; i++) {
+      await tester.tapAt(const Offset(200, 500));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Level map renders', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(LevelMapScreen(game: GameInfo.byId('gems'))));
+    await _settle(tester);
+    expect(find.text('1'), findsWidgets);
+    await tester.tap(find.text('1').first);
+    await _settle(tester);
+    expect(find.text('Nivel 1'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home renders', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(const Scaffold(body: HomeScreen())));
+    await _settle(tester);
+    expect(find.text('Destacados'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

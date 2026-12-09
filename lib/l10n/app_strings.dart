@@ -6,10 +6,7 @@ class AppStrings {
 
   final Locale locale;
 
-  static const supportedLocales = [
-    Locale('es'),
-    Locale('en'),
-  ];
+  static const supportedLocales = [Locale('es'), Locale('en')];
 
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = [
     _AppStringsDelegate(),
@@ -68,17 +65,15 @@ class AppStrings {
   String get backgrounds => isSpanish ? 'Fondos' : 'Backgrounds';
   String get general => isSpanish ? 'General' : 'General';
   String get inherited => isSpanish ? 'Heredado' : 'Inherited';
-  String get useGeneralBackground => isSpanish
-      ? 'Usar fondo general'
-      : 'Use general background';
+  String get useGeneralBackground =>
+      isSpanish ? 'Usar fondo general' : 'Use general background';
   String get forScreen => isSpanish ? 'Para la pantalla' : 'For screen';
   String get buy => isSpanish ? 'Comprar' : 'Buy';
   String get equip => isSpanish ? 'Equipar' : 'Equip';
   String get equipped => isSpanish ? 'Equipado' : 'Equipped';
   String get owned => isSpanish ? 'Adquirido' : 'Owned';
-  String get notEnoughCoins => isSpanish
-      ? 'No tienes suficientes monedas'
-      : 'Not enough coins';
+  String get notEnoughCoins =>
+      isSpanish ? 'No tienes suficientes monedas' : 'Not enough coins';
   String avatarPurchased(String name) =>
       isSpanish ? '¡$name desbloqueado!' : '$name unlocked!';
   String avatarName(String id) {
@@ -128,10 +123,163 @@ class AppStrings {
         return id;
     }
   }
+
   String get changeName => isSpanish ? 'Cambiar nombre' : 'Change name';
   String get yourName => isSpanish ? 'Tu nombre' : 'Your name';
   String get cancel => isSpanish ? 'Cancelar' : 'Cancel';
   String get save => isSpanish ? 'Guardar' : 'Save';
+
+  String get account => isSpanish ? 'Cuenta' : 'Account';
+  String get signIn => isSpanish ? 'Entrar' : 'Sign in';
+  String get signUp => isSpanish ? 'Crear cuenta' : 'Create account';
+  String get signOut => isSpanish ? 'Cerrar sesión' : 'Sign out';
+  String get email => isSpanish ? 'Correo' : 'Email';
+  String get password => isSpanish ? 'Contraseña' : 'Password';
+  String get alreadyHaveAccount =>
+      isSpanish ? 'Ya tengo cuenta' : 'I already have an account';
+  String get needAccount => isSpanish ? 'Soy nuevo' : 'I\'m new';
+  String get saveProgressTitle =>
+      isSpanish ? 'Guarda tu progreso' : 'Save your progress';
+  String get saveProgressBody => isSpanish
+      ? 'Crea una cuenta para no perder nivel, monedas ni medallas al cambiar de teléfono.'
+      : 'Create an account so your level, coins, and medals follow you to a new phone.';
+  String get confirmEmail => isSpanish
+      ? 'Revisa tu correo para confirmar la cuenta y luego entra.'
+      : 'Check your email to confirm the account, then sign in.';
+  String get invalidCredentials => isSpanish
+      ? 'Correo o contraseña incorrectos.'
+      : 'Incorrect email or password.';
+  String get emailInUse => isSpanish
+      ? 'Ese correo ya está registrado.'
+      : 'That email is already registered.';
+  String get weakPassword => isSpanish
+      ? 'La contraseña debe tener al menos 6 caracteres.'
+      : 'Password must be at least 6 characters.';
+  String get invalidEmail =>
+      isSpanish ? 'Escribe un correo válido.' : 'Enter a valid email.';
+  String get authGenericError => isSpanish
+      ? 'No se pudo conectar. Inténtalo de nuevo.'
+      : 'Could not connect. Try again.';
+  String get signOutConfirm => isSpanish
+      ? '¿Cerrar sesión en este teléfono?'
+      : 'Sign out on this phone?';
+  String authErrorMessage(String code) {
+    switch (code) {
+      case 'invalid_credentials':
+        return invalidCredentials;
+      case 'email_in_use':
+        return emailInUse;
+      case 'weak_password':
+        return weakPassword;
+      case 'confirm_email':
+        return confirmEmail;
+      default:
+        return authGenericError;
+    }
+  }
+
+  String get medals => isSpanish ? 'Medallero' : 'Medals';
+  String get yourMedals => isSpanish ? 'Tus medallas' : 'Your medals';
+  String get ranking => isSpanish ? 'Ranking' : 'Ranking';
+  String get gold => isSpanish ? 'Oro' : 'Gold';
+  String get silver => isSpanish ? 'Plata' : 'Silver';
+  String get bronze => isSpanish ? 'Bronce' : 'Bronze';
+  String get signInToRank => isSpanish
+      ? 'Entra con tu cuenta para ver el ranking.'
+      : 'Sign in to see the ranking.';
+  String get cloudRankingHint => isSpanish
+      ? 'El ranking global aparece cuando la nube está conectada.'
+      : 'The global ranking appears once the cloud is connected.';
+  String get rankingEmpty => isSpanish
+      ? 'Todavía no hay jugadores en el medallero.'
+      : 'No players on the medal table yet.';
+  String get couldNotLoadRanking => isSpanish
+      ? 'No se pudo cargar el ranking.'
+      : 'Could not load the ranking.';
+  String get retry => isSpanish ? 'Reintentar' : 'Retry';
+
+  String medalTitle(String id) {
+    switch (id) {
+      case 'wins_1':
+        return isSpanish ? 'Primera victoria' : 'First win';
+      case 'wins_25':
+        return isSpanish ? 'Veinte y cinco' : 'Twenty-five';
+      case 'wins_100':
+        return isSpanish ? 'Centenario' : 'Centurion';
+      case 'streak_3':
+        return isSpanish ? 'En racha' : 'On a roll';
+      case 'streak_7':
+        return isSpanish ? 'Semana imparable' : 'Unstoppable week';
+      case 'streak_30':
+        return isSpanish ? 'Imparable' : 'Unstoppable';
+      case 'level_5':
+        return isSpanish ? 'Aprendiz' : 'Apprentice';
+      case 'level_11':
+        return isSpanish ? 'Maestría' : 'Mastery';
+      case 'daily_1':
+        return isSpanish ? 'Reto del día' : 'Daily dare';
+      case 'daily_7':
+        return isSpanish ? 'Semana de retos' : 'Challenge week';
+      case 'daily_30':
+        return isSpanish ? 'Hábito' : 'Habit';
+      case 'collection_all':
+        return isSpanish ? 'Colección' : 'Collection';
+      default:
+        return id;
+    }
+  }
+
+  String medalHow(String id) {
+    switch (id) {
+      case 'wins_1':
+        return isSpanish ? 'Gana 1 partida' : 'Win 1 game';
+      case 'wins_25':
+        return isSpanish ? 'Gana 25 partidas' : 'Win 25 games';
+      case 'wins_100':
+        return isSpanish ? 'Gana 100 partidas' : 'Win 100 games';
+      case 'streak_3':
+        return isSpanish ? 'Gana 3 seguidas' : 'Win 3 in a row';
+      case 'streak_7':
+        return isSpanish ? 'Gana 7 seguidas' : 'Win 7 in a row';
+      case 'streak_30':
+        return isSpanish ? 'Gana 30 seguidas' : 'Win 30 in a row';
+      case 'level_5':
+        return isSpanish ? 'Llega al nivel 5' : 'Reach level 5';
+      case 'level_11':
+        return isSpanish ? 'Llega al nivel 11' : 'Reach level 11';
+      case 'daily_1':
+        return isSpanish
+            ? 'Completa 1 desafío diario'
+            : 'Complete 1 daily challenge';
+      case 'daily_7':
+        return isSpanish
+            ? 'Completa 7 desafíos diarios'
+            : 'Complete 7 daily challenges';
+      case 'daily_30':
+        return isSpanish
+            ? 'Completa 30 desafíos diarios'
+            : 'Complete 30 daily challenges';
+      case 'collection_all':
+        return isSpanish
+            ? 'Gana al menos una vez en cada juego'
+            : 'Win every game at least once';
+      default:
+        return id;
+    }
+  }
+
+  String medalMetal(String metal) {
+    switch (metal) {
+      case 'gold':
+        return gold;
+      case 'silver':
+        return silver;
+      case 'bronze':
+        return bronze;
+      default:
+        return metal;
+    }
+  }
 
   String get settings => isSpanish ? 'Ajustes' : 'Settings';
   String get appearance => isSpanish ? 'Apariencia' : 'Appearance';
@@ -185,8 +333,7 @@ class AppStrings {
     }
   }
 
-  String get dailyDifficultyLabel =>
-      isSpanish ? 'Dificultad' : 'Difficulty';
+  String get dailyDifficultyLabel => isSpanish ? 'Dificultad' : 'Difficulty';
   String get challengeCompleted =>
       isSpanish ? '¡Desafío completado!' : 'Challenge completed!';
   String challengeScore(int score) =>
@@ -197,11 +344,11 @@ class AppStrings {
   String get congratulations =>
       isSpanish ? '¡Felicidades!' : 'Congratulations!';
   String get keepTrying => isSpanish ? '¡Sigue intentando!' : 'Keep trying!';
-  String completedGame(String gameTitle) => isSpanish
-      ? 'Has completado $gameTitle'
-      : 'You completed $gameTitle';
-  String get dontGiveUp =>
-      isSpanish ? 'No te rindas, puedes hacerlo' : 'Don\'t give up, you can do it';
+  String completedGame(String gameTitle) =>
+      isSpanish ? 'Has completado $gameTitle' : 'You completed $gameTitle';
+  String get dontGiveUp => isSpanish
+      ? 'No te rindas, puedes hacerlo'
+      : 'Don\'t give up, you can do it';
   String get points => isSpanish ? 'Puntos' : 'Points';
   String get time => isSpanish ? 'Tiempo' : 'Time';
   String get home => isSpanish ? 'Inicio' : 'Home';
@@ -225,12 +372,9 @@ class AppStrings {
   String pairsProgress(int found, int total) => '$found / $total';
   String get restart => isSpanish ? 'Reiniciar' : 'Restart';
 
-  String roundLabel(int round) =>
-      isSpanish ? 'Ronda $round' : 'Round $round';
-  String pointsShort(int score) =>
-      isSpanish ? '$score pts' : '$score pts';
-  String get cardNoRecord =>
-      isSpanish ? 'Aún sin récord' : 'No record yet';
+  String roundLabel(int round) => isSpanish ? 'Ronda $round' : 'Round $round';
+  String pointsShort(int score) => isSpanish ? '$score pts' : '$score pts';
+  String get cardNoRecord => isSpanish ? 'Aún sin récord' : 'No record yet';
   String cardRecord(int score, int wins) {
     if (isSpanish) {
       final victories = wins == 1 ? '1 victoria' : '$wins victorias';
@@ -239,18 +383,17 @@ class AppStrings {
     final victories = wins == 1 ? '1 win' : '$wins wins';
     return 'Best $score · $victories';
   }
-  String get watchSequence => isSpanish
-      ? 'Observa la secuencia...'
-      : 'Watch the sequence...';
+
+  String get watchSequence =>
+      isSpanish ? 'Observa la secuencia...' : 'Watch the sequence...';
   String get repeatSequence => isSpanish
       ? 'Tu turno - repite la secuencia'
       : 'Your turn - repeat the sequence';
   String patternGameTitle(int round) =>
       '${gameName('pattern')} - ${roundLabel(round)}';
 
-  String errorsLabel(int errors, int maxErrors) => isSpanish
-      ? 'Errores: $errors/$maxErrors'
-      : 'Errors: $errors/$maxErrors';
+  String errorsLabel(int errors, int maxErrors) =>
+      isSpanish ? 'Errores: $errors/$maxErrors' : 'Errors: $errors/$maxErrors';
   String get erase => isSpanish ? 'Borrar' : 'Erase';
   String get newGame => isSpanish ? 'Nuevo' : 'New';
 
@@ -260,8 +403,7 @@ class AppStrings {
   String colorMatchGameTitle(int round) =>
       '${gameName('color_match')} - ${roundLabel(round)}';
 
-  String goalLabel(int value) =>
-      isSpanish ? 'Meta: $value' : 'Goal: $value';
+  String goalLabel(int value) => isSpanish ? 'Meta: $value' : 'Goal: $value';
   String bestTileLabel(int value) =>
       isSpanish ? 'Mejor: $value' : 'Best: $value';
   String get game2048Hint => isSpanish
@@ -339,8 +481,48 @@ class AppStrings {
     }
   }
 
+  // ── Level path ──
+  String levelNumber(int n) => isSpanish ? 'Nivel $n' : 'Level $n';
+  String get levelPath => isSpanish ? 'Camino de niveles' : 'Level path';
+  String get freePlay => isSpanish ? 'Juego libre' : 'Free play';
+  String get playLevel => isSpanish ? '¡Jugar!' : 'Play!';
+  String get goNextLevel => isSpanish ? 'Siguiente nivel' : 'Next level';
+  String get levelLocked =>
+      isSpanish ? 'Supera el nivel anterior para desbloquearlo' : 'Beat the previous level to unlock it';
+  String get levelFailed => isSpanish ? 'Nivel no superado' : 'Level failed';
+  String get levelCleared => isSpanish ? '¡Nivel superado!' : 'Level cleared!';
+  String get newRecordStars => isSpanish ? '¡Nuevo récord de estrellas!' : 'New star record!';
+  String get bossLevel => isSpanish ? 'Nivel jefe' : 'Boss level';
+  String chapterLabel(int n) => isSpanish ? 'Capítulo $n' : 'Chapter $n';
+  String starsGoal(int two, int three) => isSpanish
+      ? '★★ $two pts  ·  ★★★ $three pts'
+      : '★★ $two pts  ·  ★★★ $three pts';
+  String levelsDone(int done, int total) =>
+      isSpanish ? '$done/$total niveles' : '$done/$total levels';
+  String get featured => isSpanish ? 'Destacados' : 'Featured';
+  String get allGames => isSpanish ? 'Todos los juegos' : 'All games';
+  String get continueLabel => isSpanish ? 'Continuar' : 'Continue';
+  String get winToPass => isSpanish ? 'Gana para superar el nivel' : 'Win to clear the level';
+  String targetPoints(int n) => isSpanish ? 'Meta: $n pts' : 'Goal: $n pts';
+  String get movesLabel => isSpanish ? 'Movimientos' : 'Moves';
+  String get tapToStart => isSpanish ? 'Toca para empezar' : 'Tap to start';
+  String get tapToDrop => isSpanish ? 'Toca para soltar el bloque' : 'Tap to drop the block';
+  String get swipeToMove => isSpanish ? 'Desliza para moverte' : 'Swipe to move';
+  String get dragToFly => isSpanish ? 'Arrastra para pilotar' : 'Drag to fly';
+  String get perfect => isSpanish ? '¡PERFECTO!' : 'PERFECT!';
+  String get shuffle => isSpanish ? 'Mezclando…' : 'Shuffling…';
+  String get bossIncoming => isSpanish ? '¡JEFE EN CAMINO!' : 'BOSS INCOMING!';
+
   String gameName(String id) {
     switch (id) {
+      case 'gems':
+        return isSpanish ? 'Joyas Neón' : 'Neon Gems';
+      case 'space':
+        return isSpanish ? 'Galaxia' : 'Galaxy';
+      case 'snake':
+        return isSpanish ? 'Serpiente Neón' : 'Neon Snake';
+      case 'stack':
+        return isSpanish ? 'Torre' : 'Tower';
       case 'tic_tac_toe':
         return isSpanish ? 'Triqui' : 'Tic-Tac-Toe';
       case 'memory':
@@ -370,22 +552,54 @@ class AppStrings {
 
   String gameDescription(String id) {
     switch (id) {
+      case 'gems':
+        return isSpanish
+            ? 'Combina 3 o más gemas y desata combos'
+            : 'Match 3+ gems and unleash combos';
+      case 'space':
+        return isSpanish
+            ? 'Pilota tu nave y destruye oleadas enemigas'
+            : 'Fly your ship and blast enemy waves';
+      case 'snake':
+        return isSpanish
+            ? 'Come, crece y esquiva los muros'
+            : 'Eat, grow and dodge the walls';
+      case 'stack':
+        return isSpanish
+            ? 'Apila bloques perfectos hasta el cielo'
+            : 'Stack perfect blocks up to the sky';
       case 'tic_tac_toe':
-        return isSpanish ? 'El clásico tres en raya' : 'The classic three-in-a-row';
+        return isSpanish
+            ? 'El clásico tres en raya'
+            : 'The classic three-in-a-row';
       case 'memory':
-        return isSpanish ? 'Encuentra los pares ocultos' : 'Find the hidden pairs';
+        return isSpanish
+            ? 'Encuentra los pares ocultos'
+            : 'Find the hidden pairs';
       case 'slide_puzzle':
-        return isSpanish ? 'Ordena las piezas deslizando' : 'Arrange the tiles by sliding';
+        return isSpanish
+            ? 'Ordena las piezas deslizando'
+            : 'Arrange the tiles by sliding';
       case 'pattern':
-        return isSpanish ? 'Repite la secuencia de colores' : 'Repeat the color sequence';
+        return isSpanish
+            ? 'Repite la secuencia de colores'
+            : 'Repeat the color sequence';
       case 'sudoku':
-        return isSpanish ? 'Completa la cuadrícula numérica' : 'Complete the number grid';
+        return isSpanish
+            ? 'Completa la cuadrícula numérica'
+            : 'Complete the number grid';
       case 'color_match':
-        return isSpanish ? 'Acierta el color correcto' : 'Pick the correct color';
+        return isSpanish
+            ? 'Acierta el color correcto'
+            : 'Pick the correct color';
       case '2048':
-        return isSpanish ? 'Une los números y llega a 2048' : 'Merge numbers and reach 2048';
+        return isSpanish
+            ? 'Une los números y llega a 2048'
+            : 'Merge numbers and reach 2048';
       case 'minesweeper':
-        return isSpanish ? 'Despeja el campo sin pisar minas' : 'Clear the field without mines';
+        return isSpanish
+            ? 'Despeja el campo sin pisar minas'
+            : 'Clear the field without mines';
       case 'breakout':
         return isSpanish
             ? 'Rompe los bloques, la pelota acelera'
@@ -405,6 +619,11 @@ class AppStrings {
 
   String gameCategory(String id) {
     switch (id) {
+      case 'gems':
+      case 'space':
+      case 'snake':
+      case 'stack':
+        return 'Arcade Pro';
       case 'tic_tac_toe':
         return isSpanish ? 'Clásicos' : 'Classics';
       case 'memory':
@@ -435,8 +654,9 @@ class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
   const _AppStringsDelegate();
 
   @override
-  bool isSupported(Locale locale) =>
-      AppStrings.supportedLocales.any((l) => l.languageCode == locale.languageCode);
+  bool isSupported(Locale locale) => AppStrings.supportedLocales.any(
+    (l) => l.languageCode == locale.languageCode,
+  );
 
   @override
   Future<AppStrings> load(Locale locale) async => AppStrings(locale);

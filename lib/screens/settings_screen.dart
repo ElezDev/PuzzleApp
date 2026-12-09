@@ -3,6 +3,30 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../core/app_theme.dart';
 import '../l10n/app_strings.dart';
+import 'auth_screen.dart';
+
+Future<void> _confirmSignOut(BuildContext context, AppProvider provider) async {
+  final strings = AppStrings.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(strings.signOut),
+      content: Text(strings.signOutConfirm),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(strings.cancel),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(strings.signOut),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) await provider.signOut();
+}
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -23,6 +47,33 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(strings.settings, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 24),
+
+            if (provider.cloudEnabled) ...[
+              Text(strings.account, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 12),
+              _SettingsTile(
+                icon: Icons.account_circle_rounded,
+                title: provider.isSignedIn
+                    ? (provider.accountEmail ?? strings.account)
+                    : strings.saveProgressTitle,
+                subtitle: provider.isSignedIn
+                    ? provider.username
+                    : strings.saveProgressBody,
+                color: AppTheme.primaryLight,
+                trailing: provider.isSignedIn
+                    ? TextButton(
+                        onPressed: () => _confirmSignOut(context, provider),
+                        child: Text(strings.signOut),
+                      )
+                    : TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const AuthScreen()),
+                        ),
+                        child: Text(strings.signIn),
+                      ),
+              ),
+              const SizedBox(height: 24),
+            ],
 
             // Appearance
             Text(strings.appearance, style: theme.textTheme.titleMedium),
@@ -59,14 +110,8 @@ class SettingsScreen extends StatelessWidget {
                       value: 'system',
                       child: Text(strings.systemDefault),
                     ),
-                    DropdownMenuItem(
-                      value: 'es',
-                      child: Text(strings.spanish),
-                    ),
-                    DropdownMenuItem(
-                      value: 'en',
-                      child: Text(strings.english),
-                    ),
+                    DropdownMenuItem(value: 'es', child: Text(strings.spanish)),
+                    DropdownMenuItem(value: 'en', child: Text(strings.english)),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -168,11 +213,7 @@ class _DeveloperNotesCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF130F40),
-            Color(0xFF6C63FF),
-            Color(0xFFFF6B9D),
-          ],
+          colors: [Color(0xFF130F40), Color(0xFF6C63FF), Color(0xFFFF6B9D)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -248,10 +289,7 @@ class _DeveloperBadge extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  const _DeveloperBadge({
-    required this.icon,
-    required this.label,
-  });
+  const _DeveloperBadge({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -260,9 +298,7 @@ class _DeveloperBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.18),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -272,9 +308,9 @@ class _DeveloperBadge extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -324,6 +360,8 @@ class _SettingsTile extends StatelessWidget {
                 Text(title, style: theme.textTheme.titleSmall),
                 Text(
                   subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall,
                 ),
               ],

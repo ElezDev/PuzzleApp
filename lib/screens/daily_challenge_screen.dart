@@ -1,23 +1,13 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/game_launcher.dart';
 import 'package:intl/intl.dart';
 import '../core/app_theme.dart';
 import '../providers/app_provider.dart';
 import '../models/game_info.dart';
 import '../l10n/app_strings.dart';
 import '../widgets/game_background.dart';
-import 'games/tic_tac_toe_screen.dart';
-import 'games/memory_screen.dart';
-import 'games/slide_puzzle_screen.dart';
-import 'games/pattern_screen.dart';
-import 'games/sudoku_screen.dart';
-import 'games/color_match_screen.dart';
-import 'games/game_2048_screen.dart';
-import 'games/minesweeper_screen.dart';
-import 'games/breakout_screen.dart';
-import 'games/hangman_screen.dart';
-import 'games/tetris_screen.dart';
 
 class DailyChallengeScreen extends StatefulWidget {
   const DailyChallengeScreen({super.key});
@@ -44,8 +34,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   void _generateDailyChallenge() {
     // Only pick from games the player has unlocked.
     final level = context.read<AppProvider>().level;
-    final available =
-        GameInfo.allGames.where((g) => g.requiredLevel <= level).toList();
+    final available = GameInfo.allGames
+        .where((g) => g.requiredLevel <= level)
+        .toList();
 
     // Use date as seed for consistent daily challenge
     final seed = _todayDate.hashCode;
@@ -77,39 +68,20 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   }
 
   void _playChallenge() {
-    Widget screen;
-    switch (_todayGame.id) {
-      case 'tic_tac_toe':
-        screen = TicTacToeScreen(initialDifficulty: _todayDifficulty);
-      case 'memory':
-        screen = MemoryScreen(initialDifficulty: _todayDifficulty);
-      case 'slide_puzzle':
-        screen = SlidePuzzleScreen(initialDifficulty: _todayDifficulty);
-      case 'pattern':
-        screen = PatternScreen(initialDifficulty: _todayDifficulty);
-      case 'sudoku':
-        screen = SudokuScreen(initialDifficulty: _todayDifficulty);
-      case 'color_match':
-        screen = ColorMatchScreen(initialDifficulty: _todayDifficulty);
-      case '2048':
-        screen = Game2048Screen(initialDifficulty: _todayDifficulty);
-      case 'minesweeper':
-        screen = MinesweeperScreen(initialDifficulty: _todayDifficulty);
-      case 'breakout':
-        screen = BreakoutScreen(initialDifficulty: _todayDifficulty);
-      case 'hangman':
-        screen = HangmanScreen(initialDifficulty: _todayDifficulty);
-      case 'tetris':
-        screen = TetrisScreen(initialDifficulty: _todayDifficulty);
-      default:
-        return;
-    }
-
-    screen = GameBackground(slot: _todayGame.id, child: screen);
-    context.read<AppProvider>().sound.playGameMusic(_todayGame.id);
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => screen))
-        .then((_) {
+    final built = GameLauncher.buildScreen(
+      _todayGame.id,
+      difficulty: _todayDifficulty,
+    );
+    if (built == null) return;
+    final screen = GameBackground(slot: _todayGame.id, child: built);
+    context.read<AppProvider>().endLevelSession();
+    final provider = context.read<AppProvider>();
+    provider.beginDailyChallenge(gameId: _todayGame.id, date: _todayDate);
+    provider.sound.playGameMusic(_todayGame.id);
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)).then((
+      _,
+    ) {
+      provider.endDailyChallenge();
       if (!mounted) return;
       context.read<AppProvider>().sound.playMenuMusic();
       _loadChallenge();
@@ -136,14 +108,19 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
               const SizedBox(height: 16),
               // Date
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.accent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
-                  DateFormat('EEEE, d MMMM yyyy', strings.dateLocale)
-                      .format(DateTime.now()),
+                  DateFormat(
+                    'EEEE, d MMMM yyyy',
+                    strings.dateLocale,
+                  ).format(DateTime.now()),
                   style: TextStyle(
                     color: AppTheme.accent,
                     fontWeight: FontWeight.w600,
@@ -198,7 +175,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 5),
+                        horizontal: 14,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
@@ -240,8 +219,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.check_circle_rounded,
-                          color: AppTheme.success, size: 40),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppTheme.success,
+                        size: 40,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         strings.challengeCompleted,
@@ -270,10 +252,14 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _playChallenge,
-                  icon: Icon(_isCompleted
-                      ? Icons.replay_rounded
-                      : Icons.play_arrow_rounded),
-                  label: Text(_isCompleted ? strings.playAgain : strings.playNow),
+                  icon: Icon(
+                    _isCompleted
+                        ? Icons.replay_rounded
+                        : Icons.play_arrow_rounded,
+                  ),
+                  label: Text(
+                    _isCompleted ? strings.playAgain : strings.playNow,
+                  ),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
