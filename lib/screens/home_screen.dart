@@ -201,9 +201,9 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF5B2EFF).withValues(alpha: 0.35),
-              blurRadius: 30,
-              offset: const Offset(0, 14),
+              color: const Color(0xFF5B2EFF).withValues(alpha: 0.25),
+              blurRadius: 26,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
@@ -471,9 +471,14 @@ class _RankBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: rank.color.withValues(alpha: 0.16),
+        gradient: LinearGradient(
+          colors: [
+            rank.color.withValues(alpha: 0.32),
+            rank.color.withValues(alpha: 0.14),
+          ],
+        ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: rank.color.withValues(alpha: 0.55)),
+        border: Border.all(color: rank.color.withValues(alpha: 0.8)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -483,7 +488,7 @@ class _RankBadge extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: TextStyle(
-              color: rank.color,
+              color: Color.lerp(rank.color, Colors.white, 0.45),
               fontSize: 10.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.2,

@@ -166,8 +166,9 @@ class _MemoryScreenState extends State<MemoryScreen> {
       _canTap = false;
 
       if (_cards[_firstIndex!].pairId == _cards[_secondIndex!].pairId) {
-        // Match
-        provider.sound.playSuccess();
+        // Match: the chime climbs as more pairs are found.
+        final pairs = _cards.where((c) => c.isMatched).length ~/ 2;
+        provider.sound.playCombo(pairs + 1);
         setState(() {
           _cards[_firstIndex!].isMatched = true;
           _cards[_secondIndex!].isMatched = true;

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/sound_manager.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/game_levels.dart';
 import '../../providers/app_provider.dart';
@@ -219,7 +220,7 @@ class _GemsScreenState extends State<GemsScreen> {
     _busy = true;
     _selected = null;
     final sound = context.read<AppProvider>().sound;
-    sound.playTap();
+    sound.play(Sfx.swap);
 
     _swapCells(a, b);
     _syncDraw();
@@ -272,16 +273,24 @@ class _GemsScreenState extends State<GemsScreen> {
               : (run.horizontal ? _Special.col : _Special.row);
         }
       }
-      _expandSpecials(clear, creations.keys.toSet());
+      final firedKinds = _expandSpecials(clear, creations.keys.toSet());
       clear.removeAll(creations.keys);
 
       final gained = (clear.length + creations.length) * 20 * combo;
       _score += gained;
       _showPopup(combo > 1 ? '+$gained  x$combo' : '+$gained');
-      if (combo > 1 || creations.isNotEmpty) {
-        sound.playSuccess();
+      // Chains climb in pitch; specials add their own blast on top.
+      if (combo > 1) {
+        sound.playCombo(combo - 1);
       } else {
-        sound.playCoin();
+        sound.play(Sfx.pop);
+      }
+      if (novaSwap && combo == 1 || firedKinds.contains(_Special.nova)) {
+        sound.play(Sfx.nova);
+      } else if (firedKinds.isNotEmpty) {
+        sound.play(Sfx.special);
+      } else if (creations.isNotEmpty) {
+        sound.play(Sfx.powerUp);
       }
 
       for (final p in clear) {
@@ -302,6 +311,7 @@ class _GemsScreenState extends State<GemsScreen> {
 
     if (!_hasMoves()) {
       _showPopup(AppStrings.of(context).shuffle);
+      sound.play(Sfx.whoosh);
       await _wait(500);
       _reshuffle();
     }
@@ -310,15 +320,18 @@ class _GemsScreenState extends State<GemsScreen> {
   }
 
   /// Specials caught in [clear] blast their row/column/colour too.
-  void _expandSpecials(Set<Point<int>> clear, Set<Point<int>> keep) {
+  /// Returns which kinds of special gems went off.
+  Set<_Special> _expandSpecials(Set<Point<int>> clear, Set<Point<int>> keep) {
     final queue = clear.toList();
     final fired = <Point<int>>{};
+    final kinds = <_Special>{};
     while (queue.isNotEmpty) {
       final p = queue.removeLast();
       if (fired.contains(p) || keep.contains(p)) continue;
       final g = _grid[p.x][p.y];
       if (g == null || g.special == _Special.none) continue;
       fired.add(p);
+      kinds.add(g.special);
       final extra = <Point<int>>[];
       switch (g.special) {
         case _Special.row:
@@ -340,6 +353,7 @@ class _GemsScreenState extends State<GemsScreen> {
         if (clear.add(e)) queue.add(e);
       }
     }
+    return kinds;
   }
 
   void _syncDraw() {

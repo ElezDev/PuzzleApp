@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
+import '../../core/sound_manager.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/app_provider.dart';
 import '../../widgets/difficulty_selector.dart';
@@ -202,7 +203,7 @@ class _BreakoutScreenState extends State<BreakoutScreen>
       if (_circleRectHit(_ballX, _ballY, _radius, brick)) {
         brick.alive = false;
         _score += 10;
-        context.read<AppProvider>().sound.playSuccess();
+        context.read<AppProvider>().sound.play(Sfx.pop);
         // Determine reflection side
         final fromTop = prevY + _radius <= brick.y;
         final fromLeft = prevX + _radius <= brick.x;
@@ -229,7 +230,7 @@ class _BreakoutScreenState extends State<BreakoutScreen>
   }
 
   void _loseLife() {
-    context.read<AppProvider>().sound.playError();
+    context.read<AppProvider>().sound.play(Sfx.hurt);
     _lives--;
     if (_lives <= 0) {
       _endGame(won: false);

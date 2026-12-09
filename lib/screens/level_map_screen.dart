@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/game_launcher.dart';
+import '../core/sound_manager.dart';
 import '../l10n/app_strings.dart';
 import '../models/game_info.dart';
 import '../models/game_levels.dart';
@@ -98,6 +99,7 @@ class _LevelMapScreenState extends State<LevelMapScreen>
     if (!mounted) return;
     final next = context.read<AppProvider>().consumeNextLevelRequest();
     if (next != null && next.gameId == widget.game.id) {
+      context.read<AppProvider>().sound.play(Sfx.unlock);
       _scrollToLevel(next.number);
       await Future.delayed(const Duration(milliseconds: 450));
       if (!mounted) return;

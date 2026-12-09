@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
+import '../../core/sound_manager.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/app_provider.dart';
 import '../../widgets/difficulty_selector.dart';
@@ -146,7 +147,13 @@ class _Game2048ScreenState extends State<Game2048Screen> {
     });
 
     if (gained > 0) {
-      context.read<AppProvider>().sound.playTap();
+      // Bigger merges ring higher: 64 → level 1 … 2048 → level 6.
+      final sound = context.read<AppProvider>().sound;
+      if (gained >= 64) {
+        sound.playCombo((log(gained) / ln2).round() - 5);
+      } else {
+        sound.play(Sfx.pop);
+      }
     }
 
     _checkState();

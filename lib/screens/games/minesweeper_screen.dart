@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
+import '../../core/sound_manager.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/app_provider.dart';
 import '../../widgets/difficulty_selector.dart';
@@ -120,7 +121,7 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
     final provider = context.read<AppProvider>();
 
     if (_grid[r][c].isMine) {
-      provider.sound.playError();
+      provider.sound.play(Sfx.bigExplosion);
       _revealAllMines();
       _endGame(won: false);
       return;

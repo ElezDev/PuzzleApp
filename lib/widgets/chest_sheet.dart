@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/sound_manager.dart';
 import '../l10n/app_strings.dart';
 import '../models/booster.dart';
 import '../models/game_info.dart';
@@ -28,7 +29,7 @@ class _ChestSheet extends StatelessWidget {
     final provider = context.read<AppProvider>();
     final boosters = await provider.claimChest(game.id, chapter, tier);
     if (boosters == null || !context.mounted) return;
-    provider.sound.playWin();
+    provider.sound.play(Sfx.chestOpen);
     await showDialog(
       context: context,
       builder: (_) => _ChestOpenedDialog(

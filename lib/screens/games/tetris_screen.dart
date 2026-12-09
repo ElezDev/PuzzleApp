@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
+import '../../core/sound_manager.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/app_provider.dart';
 import '../../widgets/difficulty_selector.dart';
@@ -209,7 +210,9 @@ class _TetrisScreenState extends State<TetrisScreen> {
       _score += points[cleared.clamp(0, 4)];
       _lines += cleared;
       _level = 1 + (_lines ~/ 4);
-      context.read<AppProvider>().sound.playSuccess();
+      final sound = context.read<AppProvider>().sound;
+      sound.playCombo(cleared * 2 - 1);
+      if (cleared >= 4) sound.play(Sfx.nova);
     }
   }
 
@@ -298,7 +301,7 @@ class _TetrisScreenState extends State<TetrisScreen> {
     if (won) {
       context.read<AppProvider>().sound.playWin();
     } else {
-      context.read<AppProvider>().sound.playError();
+      context.read<AppProvider>().sound.play(Sfx.crash);
     }
 
     final difficultyBonus = _difficulty == 'Difícil'

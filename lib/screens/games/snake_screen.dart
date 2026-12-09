@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/sound_manager.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/game_levels.dart';
 import '../../providers/app_provider.dart';
@@ -198,7 +199,8 @@ class _SnakeScreenState extends State<SnakeScreen>
       _sinceEat = 0;
       _score += 10 * min(_combo, 5);
       _food = _freeCell();
-      sound.playCoin();
+      sound.play(Sfx.eat);
+      if (_combo >= 2) sound.playCombo(_combo - 1);
       if (_golden == null && _rnd.nextDouble() < 0.22) {
         _golden = _freeCell();
         _goldenTtl = 6;
@@ -206,7 +208,7 @@ class _SnakeScreenState extends State<SnakeScreen>
     } else if (next == _golden) {
       _score += 50;
       _golden = null;
-      sound.playSuccess();
+      sound.play(Sfx.golden);
     }
     if (_score >= _targets[2]) _finish(true);
   }
@@ -215,12 +217,12 @@ class _SnakeScreenState extends State<SnakeScreen>
   bool _useGhost() {
     if (_ghost <= 0) return false;
     _ghost--;
-    context.read<AppProvider>().sound.playSuccess();
+    context.read<AppProvider>().sound.play(Sfx.shield);
     return true;
   }
 
   void _die() {
-    context.read<AppProvider>().sound.playError();
+    context.read<AppProvider>().sound.play(Sfx.crash);
     _finish(_score >= _targets[0]);
   }
 

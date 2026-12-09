@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/sound_manager.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/game_levels.dart';
 import '../../providers/app_provider.dart';
@@ -183,7 +184,8 @@ class _StackScreenState extends State<StackScreen>
       _tower.add(_Block(x, w, m.index));
       _score += 10 + min(_combo, 5) * 5;
       _perfectFlash = 1;
-      sound.playSuccess();
+      sound.play(Sfx.place);
+      sound.playCombo(_combo);
     } else {
       _combo = 0;
       final left = max(m.x, top.x);
@@ -194,7 +196,7 @@ class _StackScreenState extends State<StackScreen>
           _Debris(Offset(m.x, _yFor(m.index)), m.w, m.index, diff.sign * 2),
         );
         _moving = null;
-        sound.playError();
+        sound.play(Sfx.crash);
         _finish(_score >= _targets[0]);
         return;
       }
@@ -209,7 +211,8 @@ class _StackScreenState extends State<StackScreen>
         ),
       );
       _score += 10;
-      sound.playTap();
+      sound.play(Sfx.place);
+      sound.play(Sfx.slice);
     }
     if (_score >= _targets[2]) {
       _moving = null;

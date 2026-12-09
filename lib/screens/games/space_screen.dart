@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/sound_manager.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/game_levels.dart';
 import '../../providers/app_provider.dart';
@@ -204,6 +205,7 @@ class _SpaceScreenState extends State<SpaceScreen>
     _fireCd -= dt;
     if (_fireCd <= 0) {
       _fireCd = 0.2;
+      context.read<AppProvider>().sound.play(Sfx.laser);
       const speed = -720.0;
       final origin = _ship + const Offset(0, -26);
       _shots.add(_Shot(origin, const Offset(0, speed)));
@@ -242,6 +244,7 @@ class _SpaceScreenState extends State<SpaceScreen>
       _bossSpawned = true;
       _banner = AppStrings.of(context).bossIncoming;
       _bannerTtl = 2;
+      context.read<AppProvider>().sound.play(Sfx.bossAlarm);
       _enemies.add(
         _Enemy(_EnemyKind.boss, Offset(w / 2, -80), 40.0 + _level * 2, 0, 1.5),
       );
@@ -345,7 +348,9 @@ class _SpaceScreenState extends State<SpaceScreen>
         e.kind == _EnemyKind.boss ? 380 : 220,
       );
       _shake = e.kind == _EnemyKind.boss ? 14 : 4;
-      context.read<AppProvider>().sound.playCoin();
+      context.read<AppProvider>().sound.play(
+        e.kind == _EnemyKind.boss ? Sfx.bigExplosion : Sfx.explosion,
+      );
       if (_rnd.nextDouble() < 0.08 && _power < 3) {
         _powerUps.add(_PowerUp(e.pos));
       }
@@ -359,7 +364,7 @@ class _SpaceScreenState extends State<SpaceScreen>
       if ((p.pos - _ship).distance < 30) {
         _power = min(3, _power + 1);
         _score += 5;
-        context.read<AppProvider>().sound.playSuccess();
+        context.read<AppProvider>().sound.play(Sfx.powerUp);
         return true;
       }
       return p.pos.dy > h + 20;
@@ -384,14 +389,14 @@ class _SpaceScreenState extends State<SpaceScreen>
           _invuln = 1.0;
           _shake = 6;
           _burst(_ship, const Color(0xFF69F0AE), 22, 220);
-          context.read<AppProvider>().sound.playTap();
+          context.read<AppProvider>().sound.play(Sfx.shield);
         } else {
           _lives--;
           _power = max(1, _power - 1);
           _invuln = 1.6;
           _shake = 12;
           _burst(_ship, const Color(0xFFFF5252), 26, 260);
-          context.read<AppProvider>().sound.playError();
+          context.read<AppProvider>().sound.play(Sfx.hurt);
           if (_lives <= 0) _finish(false);
         }
       }

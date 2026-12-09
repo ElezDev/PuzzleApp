@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_theme.dart';
+import '../core/sound_manager.dart';
 import '../l10n/app_strings.dart';
 import '../models/game_levels.dart';
 import '../providers/app_provider.dart';
@@ -44,6 +47,7 @@ class _GameResultDialogState extends State<GameResultDialog>
     );
     _scale = CurvedAnimation(parent: _anim, curve: Curves.elasticOut);
     _anim.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _playIntro());
   }
 
   /// In a level, every retry costs a life (refunded if the level is passed).
@@ -59,8 +63,50 @@ class _GameResultDialogState extends State<GameResultDialog>
     widget.onPlayAgain();
   }
 
+  final List<Timer> _timers = [];
+
+  /// Stars ding one by one (synced with their Lottie pop), then the fanfare.
+  void _playIntro() {
+    if (!mounted) return;
+    final provider = context.read<AppProvider>();
+    final sound = provider.sound;
+    final active = provider.activeLevel;
+    final outcome = provider.lastLevelOutcome;
+    final inLevel =
+        active != null &&
+        outcome != null &&
+        outcome.level.number == active.number &&
+        outcome.level.gameId == active.gameId;
+    final success = inLevel ? outcome.passed : widget.won;
+    if (!success) {
+      sound.play(Sfx.gameOver);
+      return;
+    }
+    if (!inLevel) {
+      sound.play(Sfx.fanfare);
+      return;
+    }
+    for (var i = 0; i < outcome.stars; i++) {
+      _timers.add(
+        Timer(
+          Duration(milliseconds: 370 + i * 320),
+          () => sound.playStar(i + 1),
+        ),
+      );
+    }
+    _timers.add(
+      Timer(
+        Duration(milliseconds: 420 + outcome.stars * 320),
+        () => sound.play(Sfx.fanfare),
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    for (final t in _timers) {
+      t.cancel();
+    }
     _anim.dispose();
     super.dispose();
   }
