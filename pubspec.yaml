@@ -1,7 +1,7 @@
 name: puzlessapp
 description: "A hypnotic puzzle arcade of neon logic, crafted by Edwin Ledezma by ElezDev."
 publish_to: 'true'
-version: 1.0.0+1
+version: 1.2.0+4
 
 environment:
   sdk: ^3.11.1

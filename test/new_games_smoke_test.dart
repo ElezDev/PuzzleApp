@@ -5,6 +5,7 @@ import 'package:puzlessapp/l10n/app_strings.dart';
 import 'package:puzlessapp/models/game_info.dart';
 import 'package:puzlessapp/providers/app_provider.dart';
 import 'package:puzlessapp/screens/games/gems_screen.dart';
+import 'package:puzlessapp/screens/games/hop_screen.dart';
 import 'package:puzlessapp/screens/games/snake_screen.dart';
 import 'package:puzlessapp/screens/games/space_screen.dart';
 import 'package:puzlessapp/screens/games/stack_screen.dart';
@@ -112,6 +113,27 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.tapAt(const Offset(200, 500));
       await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Hop renders, hops and scrolls', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _wrap(
+        const HopScreen(levelNumber: 40, boosters: {'hop_shield', 'hop_slow'}),
+      ),
+    );
+    await _settle(tester);
+    for (var i = 0; i < 8; i++) {
+      await tester.tapAt(const Offset(200, 600));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.drag(find.byType(GestureDetector).first, const Offset(80, 0));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 33));
     }
     expect(tester.takeException(), isNull);
   });

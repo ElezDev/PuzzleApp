@@ -35,6 +35,18 @@ class GameInfo {
   /// "top" games sit at the highest levels to reward progression.
   static const List<GameInfo> allGames = [
     GameInfo(
+      id: 'hop',
+      name: 'Salto Urbano',
+      description: 'Cruza calles, ríos y vías hasta la meta',
+      icon: Icons.directions_walk_rounded,
+      color: Color(0xFF26C6DA),
+      gradientEnd: Color(0xFF5C7CFA),
+      category: 'Arcade Pro',
+      // TEMPORAL para pruebas: el valor final es 15 (juego de nivel máximo).
+      requiredLevel: 1,
+      featured: true,
+    ),
+    GameInfo(
       id: 'gems',
       name: 'Joyas Neón',
       description: 'Combina 3 o más gemas y desata combos',

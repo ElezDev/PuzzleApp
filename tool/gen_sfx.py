@@ -321,6 +321,35 @@ def countdown_tick():
     return tone(note(81), 0.09, 'square', s=0.4, r=0.04, duty=0.25)
 
 
+def hop():
+    sig = osc(lambda t: 380 + 520 * math.sin(math.pi * min(1, t / 0.09)), 0.1, 'sine')
+    body = mul(sig, env_adsr(len(sig), 0.004, 0.03, 0.5, 0.05))
+    tick = mul(lowpass(noise(0.015), 3000), env_exp(int(0.015 * SR), 0.004))
+    return mix(body, gain(tick, 0.3))
+
+
+def splash():
+    n = lowpass(noise(0.7), lambda t: 2500 * math.exp(-t * 4) + 300)
+    n = mul(n, env_adsr(len(n), 0.005, 0.1, 0.4, 0.5))
+    bubbles = []
+    for i in range(6):
+        f0 = rnd.uniform(500, 1100)
+        b = osc(lambda t, f0=f0: f0 + 900 * t / 0.06, 0.06, 'sine')
+        bubbles.append((gain(mul(b, env_exp(len(b), 0.02)), 0.35), 0.08 + i * 0.07))
+    return mix(n, *bubbles)
+
+
+def train():
+    def horn(sec):
+        a = osc(note(62), sec, 'saw')
+        b = osc(note(66), sec, 'saw')
+        c = osc(note(69), sec, 'saw')
+        sig = lowpass(mix(a, gain(b, 0.8), gain(c, 0.7)), 1400)
+        return mul(sig, env_adsr(len(sig), 0.03, 0.05, 0.85, 0.08))
+    rumble = mul(lowpass(noise(1.1), 220), env_adsr(int(1.1 * SR), 0.2, 0.1, 0.8, 0.3))
+    return softclip(mix((horn(0.35), 0.0), (horn(0.55), 0.45), gain(rumble, 0.9)), 1.2)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     write('laser', laser(), 0.55)
@@ -349,6 +378,9 @@ def main():
     write('unlock', unlock(), 0.7)
     write('whoosh', whoosh(), 0.5)
     write('tick', countdown_tick(), 0.5)
+    write('hop', hop(), 0.45)
+    write('splash', splash(), 0.8)
+    write('train', train(), 0.75)
 
 
 if __name__ == '__main__':

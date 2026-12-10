@@ -99,6 +99,7 @@ class GameLevels {
     'snake': [1, 1],
     'space': [1, 1],
     'stack': [1, 1],
+    'hop': [1, 1],
   };
 
   /// Games that build their own level parameters and report stars directly
@@ -108,6 +109,7 @@ class GameLevels {
     'snake',
     'space',
     'stack',
+    'hop',
   };
 
   static int targetScore(String gameId, int level, int stars) {
@@ -163,6 +165,10 @@ class GameLevels {
         // Clearing the wave ≈ pass; each life kept adds 150 bonus points.
         final pass = 150 + level * 7;
         return [pass, pass + 280, pass + 430];
+      case 'hop':
+        // Reaching the finish ≈ pass; coins and a fast time earn the stars.
+        final pass = (25 + (level * 0.75).round()) * 10;
+        return [pass, pass + 120, pass + 260];
       case 'stack':
         final pass = 80 + level * 3;
         return [pass, (pass * 1.35).round(), (pass * 1.7).round()];

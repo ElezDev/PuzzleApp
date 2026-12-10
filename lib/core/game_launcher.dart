@@ -10,6 +10,7 @@ import '../screens/games/color_match_screen.dart';
 import '../screens/games/game_2048_screen.dart';
 import '../screens/games/gems_screen.dart';
 import '../screens/games/hangman_screen.dart';
+import '../screens/games/hop_screen.dart';
 import '../screens/games/memory_screen.dart';
 import '../screens/games/minesweeper_screen.dart';
 import '../screens/games/pattern_screen.dart';
@@ -69,6 +70,12 @@ class GameLauncher {
         );
       case 'space':
         return SpaceScreen(
+          initialDifficulty: difficulty,
+          levelNumber: levelNumber,
+          boosters: boosters,
+        );
+      case 'hop':
+        return HopScreen(
           initialDifficulty: difficulty,
           levelNumber: levelNumber,
           boosters: boosters,

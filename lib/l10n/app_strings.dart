@@ -543,10 +543,15 @@ class AppStrings {
   String get dragToFly => isSpanish ? 'Arrastra para pilotar' : 'Drag to fly';
   String get perfect => isSpanish ? '¡PERFECTO!' : 'PERFECT!';
   String get shuffle => isSpanish ? 'Mezclando…' : 'Shuffling…';
+  String get hopHint => isSpanish
+      ? 'Toca para saltar · desliza para girar'
+      : 'Tap to hop · swipe to turn';
   String get bossIncoming => isSpanish ? '¡JEFE EN CAMINO!' : 'BOSS INCOMING!';
 
   String gameName(String id) {
     switch (id) {
+      case 'hop':
+        return isSpanish ? 'Salto Urbano' : 'City Hop';
       case 'gems':
         return isSpanish ? 'Joyas Neón' : 'Neon Gems';
       case 'space':
@@ -584,6 +589,10 @@ class AppStrings {
 
   String gameDescription(String id) {
     switch (id) {
+      case 'hop':
+        return isSpanish
+            ? 'Cruza calles, ríos y vías hasta la meta'
+            : 'Cross roads, rivers and rails to the finish';
       case 'gems':
         return isSpanish
             ? 'Combina 3 o más gemas y desata combos'
@@ -651,6 +660,7 @@ class AppStrings {
 
   String gameCategory(String id) {
     switch (id) {
+      case 'hop':
       case 'gems':
       case 'space':
       case 'snake':

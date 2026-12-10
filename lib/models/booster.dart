@@ -116,6 +116,28 @@ class Booster {
       descEs: 'Tus 3 próximos bloques caen perfectos',
       descEn: 'Your next 3 blocks land perfectly',
     ),
+    Booster(
+      id: 'hop_shield',
+      gameId: 'hop',
+      icon: Icons.shield_rounded,
+      color: Color(0xFF69F0AE),
+      price: 60,
+      nameEs: 'Burbuja',
+      nameEn: 'Bubble',
+      descEs: 'Te salva de un choque o una caída al agua',
+      descEn: 'Saves you from one crash or splash',
+    ),
+    Booster(
+      id: 'hop_slow',
+      gameId: 'hop',
+      icon: Icons.slow_motion_video_rounded,
+      color: Color(0xFF80D8FF),
+      price: 50,
+      nameEs: 'Tráfico lento',
+      nameEn: 'Slow traffic',
+      descEs: 'Autos, troncos y trenes un 30% más lentos',
+      descEn: 'Cars, logs and trains 30% slower',
+    ),
   ];
 
   static List<Booster> forGame(String gameId) =>

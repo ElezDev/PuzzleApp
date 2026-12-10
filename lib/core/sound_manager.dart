@@ -26,7 +26,10 @@ enum Sfx {
   bossAlarm('boss_alarm', haptic: SfxHaptic.heavy),
   unlock('unlock', haptic: SfxHaptic.medium),
   whoosh('whoosh', volume: 0.6),
-  tick('tick', volume: 0.6);
+  tick('tick', volume: 0.6),
+  hop('hop', volume: 0.6, minGapMs: 50),
+  splash('splash', haptic: SfxHaptic.heavy),
+  train('train', haptic: SfxHaptic.medium);
 
   const Sfx(
     this.file, {
@@ -187,6 +190,7 @@ class SoundManager {
       'space',
       'snake',
       'stack',
+      'hop',
     };
     return _playMusic(
       arcade.contains(gameId) ? 'music_arcade.wav' : 'music_game.wav',
